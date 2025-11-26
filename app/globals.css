@@ -1,0 +1,395 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* 设计系统颜色 */
+  --color-primary: #00FF85;
+  --color-background-light: #f5f8f7;
+  --color-background-dark: #0A0F1F;
+  --color-card-dark: #10172B;
+  --color-text-primary: #E0E0E0;
+  --color-text-secondary: #A0A0A0;
+  --color-border: #1f2937;
+  --color-border-dark: #1f2937;
+  --color-alert: #D9534F;
+  --color-warning: #F0AD4E;
+  --color-success: #00FF85;
+
+  /* 字体系统 */
+  --font-display: 'Inter', 'SF Pro Display', system-ui, sans-serif;
+
+  /* 间距系统 (基于8px网格) */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+
+  /* 圆角 */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+}
+
+:root {
+  --background: var(--color-background-dark);
+  --foreground: var(--color-text-primary);
+}
+
+body {
+  background: var(--color-background-dark);
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Material Symbols 图标样式 */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* 动画 */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes loading {
+  0%, 100% {
+    width: 30%;
+  }
+  50% {
+    width: 80%;
+  }
+}
+
+@keyframes radio-check {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-radio-check {
+  animation: radio-check 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* 表单选择器箭头样式 */
+.form-select-arrow {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23A0A0A0' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+}
+
+/* Textarea 滚动条样式优化 */
+textarea::-webkit-scrollbar {
+  width: 8px;
+}
+
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px;
+}
+
+textarea::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+textarea::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+  background-clip: padding-box;
+}
+
+/* AI Summary Content 滚动条样式 - 与 textarea 一致 */
+.ai-summary-content::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ai-summary-content::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px;
+}
+
+.ai-summary-content::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.ai-summary-content::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-secondary);
+  background-clip: padding-box;
+}
+
+/* Step2 按钮立体滑动效果 - 推拉门式 */
+@keyframes slide-shine-left-to-right {
+  0% {
+    left: -100%;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes slide-shine-right-to-left {
+  0% {
+    right: -100%;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    right: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes button-lift-left-to-right {
+  0% {
+    transform: translateX(0) translateY(0);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+  50% {
+    transform: translateX(4px) translateY(-3px);
+    box-shadow: 4px 4px 16px rgba(0, 255, 133, 0.4), 2px 2px 8px rgba(0, 255, 133, 0.3);
+  }
+  100% {
+    transform: translateX(2px) translateY(-2px);
+    box-shadow: 2px 2px 12px rgba(0, 255, 133, 0.3), 1px 1px 6px rgba(0, 255, 133, 0.2);
+  }
+}
+
+@keyframes button-lift-right-to-left {
+  0% {
+    transform: translateX(0) translateY(0);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+  50% {
+    transform: translateX(-4px) translateY(-3px);
+    box-shadow: -4px 4px 16px rgba(0, 255, 133, 0.4), -2px 2px 8px rgba(0, 255, 133, 0.3);
+  }
+  100% {
+    transform: translateX(-2px) translateY(-2px);
+    box-shadow: -2px 2px 12px rgba(0, 255, 133, 0.3), -1px 1px 6px rgba(0, 255, 133, 0.2);
+  }
+}
+
+@keyframes button-click-3d {
+  0% {
+    transform: translateX(0) translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+  50% {
+    transform: translateX(0) translateY(2px) scale(0.98);
+    box-shadow: 0 4px 16px rgba(0, 255, 133, 0.4), 0 2px 8px rgba(0, 255, 133, 0.3);
+  }
+  100% {
+    transform: translateX(0) translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+}
+
+@keyframes button-click-3d-reverse {
+  0% {
+    transform: translateX(0) translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+  50% {
+    transform: translateX(0) translateY(2px) scale(0.98);
+    box-shadow: 0 4px 16px rgba(0, 255, 133, 0.4), 0 2px 8px rgba(0, 255, 133, 0.3);
+  }
+  100% {
+    transform: translateX(0) translateY(0) scale(1);
+    box-shadow: 0 0 0 rgba(0, 255, 133, 0);
+  }
+}
+
+/* 导航按钮样式类 - 推拉门效果（通用，适用于所有页面） */
+.btn-nav-forward {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-nav-forward::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 25%,
+    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0.2) 75%,
+    transparent 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.btn-nav-forward:hover {
+  animation: button-lift-left-to-right 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-forward:hover::before {
+  animation: slide-shine-left-to-right 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-forward:active {
+  animation: button-click-3d 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-forward > * {
+  position: relative;
+  z-index: 2;
+}
+
+.btn-nav-back {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-nav-back::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 255, 133, 0.2) 25%,
+    rgba(0, 255, 133, 0.4) 50%,
+    rgba(0, 255, 133, 0.2) 75%,
+    transparent 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.btn-nav-back:hover {
+  animation: button-lift-right-to-left 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-back:hover::before {
+  animation: slide-shine-right-to-left 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-back:active {
+  animation: button-click-3d-reverse 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.btn-nav-back > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Step9 Warp Background - 参考 Inspira UI Warp Background 交互感觉（轻量实现）
+   https://inspira-ui.com/docs/zh-cn/components/backgrounds/warp-background */
+.warp-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(0, 255, 133, 0.25), transparent 55%),
+    radial-gradient(circle at 100% 0%, rgba(0, 217, 255, 0.22), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(111, 66, 193, 0.22), transparent 60%);
+  opacity: 0.9;
+}
+
+.warp-bg::before,
+.warp-bg::after {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+  opacity: 0.4;
+  transform-origin: center;
+  filter: drop-shadow(0 0 12px rgba(0, 255, 133, 0.35));
+}
+
+.warp-bg::before {
+  animation: warp-grid-forward 30s linear infinite;
+}
+
+.warp-bg::after {
+  opacity: 0.25;
+  background-size: 32px 32px;
+  animation: warp-grid-backward 45s linear infinite;
+}
+
+@keyframes warp-grid-forward {
+  0% {
+    transform: perspective(600px) rotateX(65deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: perspective(600px) rotateX(65deg) translate3d(0, 120px, 0);
+  }
+}
+
+@keyframes warp-grid-backward {
+  0% {
+    transform: perspective(600px) rotateX(68deg) translate3d(0, -40px, 0);
+  }
+  100% {
+    transform: perspective(600px) rotateX(68deg) translate3d(0, 80px, 0);
+  }
+}

@@ -1,0 +1,305 @@
+---
+alwaysApply: true
+---
+
+# 导航按钮设计规范（Navigation Buttons Design Rules）
+
+## 概述
+本规范定义了 VeriTrust 产品中"返回上一步"和"进入下一步"两个关键导航按钮的设计标准，包括布局、样式、动画效果和交互行为。
+
+## 适用范围
+- **必须应用**: 所有 Onboarding Flow 步骤页面（Step 1-9）
+- **必须应用**: 所有需要导航功能的页面
+- **必须严格遵循**: 确保用户体验一致性
+
+---
+
+## 布局规范
+
+### 容器结构
+```tsx
+<div className="mt-auto flex flex-col sm:flex-row-reverse items-center justify-between gap-4 pt-6 border-t border-border-dark">
+  {/* 进入下一步按钮 - 右侧 */}
+  <button className="btn-nav-forward ...">
+    ...
+  </button>
+  
+  {/* 返回上一步按钮 - 左侧 */}
+  <button className="btn-nav-back ...">
+    ...
+  </button>
+</div>
+```
+
+### 布局要求
+- **容器类名**: `mt-auto flex flex-col sm:flex-row-reverse items-center justify-between gap-4 pt-6 border-t border-border-dark`
+- **响应式布局**:
+  - 小屏幕（< 640px）: 垂直排列，按钮顺序为：进入下一步在上，返回上一步在下（因为 `flex-col-reverse`）
+  - 大屏幕（≥ 640px）: 水平排列，使用 `flex-row-reverse`，进入下一步在右侧，返回上一步在左侧
+- **间距**: `gap-4` (16px)
+- **顶部边距**: `pt-6` (24px)
+- **顶部边框**: `border-t border-border-dark` 分隔线
+
+---
+
+## 进入下一步按钮（Forward Navigation Button）
+
+### 基础样式
+```tsx
+<button
+  className="btn-nav-forward flex h-14 w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-primary px-8 text-base font-bold leading-normal tracking-[0.015em] text-background-dark transition-colors"
+>
+  <span className="material-symbols-outlined">arrow_forward</span>
+  <span>按钮文字</span>
+</button>
+```
+
+### 样式要求
+- **高度**: `h-14` (56px) - **必须**
+- **宽度**: `w-full sm:w-auto` (小屏幕全宽，大屏幕自适应)
+- **背景色**: `bg-primary` (#00FF85)
+- **文字颜色**: `text-background-dark` (#0A0F1F)
+- **内边距**: `px-8` (左右各 32px) - **必须**
+- **字体**: `text-base font-bold leading-normal tracking-[0.015em]` - **必须**
+- **圆角**: `rounded-lg` (8px)
+- **图标间距**: `gap-2` (8px)
+- **CSS 类**: `btn-nav-forward` - **必须**（用于推拉门动画效果）
+
+### 禁用状态
+```tsx
+className={`btn-nav-forward ... ${
+  isDisabled
+    ? 'text-text-secondary bg-white/5 cursor-not-allowed opacity-50'
+    : 'text-background-dark bg-primary hover:bg-primary/90'
+}`}
+disabled={isDisabled}
+```
+
+### 动画效果（推拉门效果）
+- **CSS 类**: `btn-nav-forward` - **必须使用**
+- **Hover 效果**: 
+  - 从左向右滑动并提升（`button-lift-left-to-right` 动画）
+  - 白色光泽从左向右扫过（`slide-shine-left-to-right` 动画）
+- **Active 效果**: 3D 按下效果（`button-click-3d` 动画）
+- **动画时长**: 0.5s (hover), 0.3s (active)
+- **禁止**: 不要添加其他 hover 效果（如 `hover:scale-[1.02]`），会与推拉门动画冲突
+
+---
+
+## 返回上一步按钮（Back Navigation Button）
+
+### 基础样式
+```tsx
+<button
+  className="btn-nav-back flex h-14 w-full sm:w-auto items-center justify-center rounded-lg bg-transparent border border-border-dark px-8 text-base font-bold leading-normal tracking-[0.015em] text-text-primary transition-colors hover:bg-white/5 hover:text-white"
+>
+  <span>按钮文字</span>
+</button>
+```
+
+### 样式要求
+- **高度**: `h-14` (56px) - **必须**
+- **宽度**: `w-full sm:w-auto` (小屏幕全宽，大屏幕自适应)
+- **背景色**: `bg-transparent` (透明)
+- **边框**: `border border-border-dark` (1px 实线边框)
+- **文字颜色**: `text-text-primary` (#E0E0E0)
+- **内边距**: `px-8` (左右各 32px) - **必须**
+- **字体**: `text-base font-bold leading-normal tracking-[0.015em]` - **必须**
+- **圆角**: `rounded-lg` (8px)
+- **Hover 背景**: `hover:bg-white/5`
+- **Hover 文字**: `hover:text-white`
+- **CSS 类**: `btn-nav-back` - **必须**（用于推拉门动画效果）
+
+### 动画效果（推拉门效果）
+- **CSS 类**: `btn-nav-back` - **必须使用**
+- **Hover 效果**: 
+  - 从右向左滑动并提升（`button-lift-right-to-left` 动画）
+  - 绿色光泽从右向左扫过（`slide-shine-right-to-left` 动画）
+- **Active 效果**: 3D 按下效果（`button-click-3d-reverse` 动画）
+- **动画时长**: 0.5s (hover), 0.3s (active)
+
+---
+
+## CSS 动画定义（globals.css）
+
+### 推拉门效果动画
+所有动画定义在 `app/globals.css` 文件中（第 121-293 行），包括：
+
+1. **光泽滑动动画**:
+   - `slide-shine-left-to-right`: 从左向右滑动（白色光泽）
+   - `slide-shine-right-to-left`: 从右向左滑动（绿色光泽）
+
+2. **按钮提升动画**:
+   - `button-lift-left-to-right`: 从左向右提升并添加阴影
+   - `button-lift-right-to-left`: 从右向左提升并添加阴影
+
+3. **点击动画**:
+   - `button-click-3d`: 3D 按下效果
+   - `button-click-3d-reverse`: 反向 3D 按下效果
+
+### CSS 类定义
+- `.btn-nav-forward`: 进入下一步按钮样式和动画
+- `.btn-nav-back`: 返回上一步按钮样式和动画
+
+**注意**: 这些 CSS 类已经在 `globals.css` 中定义，直接使用类名即可，无需重复定义。
+
+---
+
+## 按钮文字规范
+
+### 进入下一步按钮文字
+- **Step 1-8**: "Continue" / "Proceed to [Next Step Name]" / "[Action] & Continue"
+- **Step 9**: "Complete Onboarding" / "Finish"
+- **通用格式**: "[Action] & Continue" 或 "[Action] & Proceed"
+- **示例**: "Confirm & Continue", "Acknowledge & Proceed", "Submit & Continue"
+
+### 返回上一步按钮文字
+- **标准文字**: "Save Draft & Return" - **推荐使用**
+- **可选变体**: "Back" / "Return to Previous Step"
+- **必须包含**: "Save Draft" 功能说明（如果支持保存草稿）
+
+---
+
+## 交互行为
+
+### 点击行为
+- **进入下一步**: 
+  - 保存当前步骤数据到 localStorage
+  - 导航到下一步（`window.location.href = '/step{N+1}'`）
+  - 显示加载状态（如需要）
+  - 验证必填项（如需要）
+  
+- **返回上一步**: 
+  - 保存当前步骤数据为草稿到 localStorage
+  - 导航到上一步（`window.location.href = '/step{N-1}'`）
+  - 不丢失已填写的数据
+
+### 禁用状态
+- **进入下一步按钮**: 
+  - 当必填项未完成时禁用
+  - 禁用时显示 `opacity-50` 和 `cursor-not-allowed`
+  - 可以添加 `title` 属性说明禁用原因
+  - 禁用时背景色变为 `bg-white/5`，文字颜色变为 `text-text-secondary`
+
+---
+
+## 完整实现示例
+
+### TypeScript/React 示例
+```tsx
+{/* Action Buttons */}
+<div className="mt-auto flex flex-col sm:flex-row-reverse items-center justify-between gap-4 pt-6 border-t border-border-dark">
+  {/* 进入下一步按钮 */}
+  <button
+    onClick={handleConfirm}
+    disabled={!canProceed}
+    className={`btn-nav-forward flex h-14 w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-8 text-base font-bold leading-normal tracking-[0.015em] transition-colors ${
+      canProceed
+        ? 'text-background-dark bg-primary hover:bg-primary/90'
+        : 'text-text-secondary bg-white/5 cursor-not-allowed opacity-50'
+    }`}
+    title={!canProceed ? '请完成必填项后再继续' : ''}
+  >
+    <span className="material-symbols-outlined">arrow_forward</span>
+    <span>Confirm & Continue</span>
+  </button>
+  
+  {/* 返回上一步按钮 */}
+  <button
+    onClick={handleSaveDraft}
+    className="btn-nav-back flex h-14 w-full sm:w-auto items-center justify-center rounded-lg bg-transparent border border-border-dark px-8 text-base font-bold leading-normal tracking-[0.015em] text-text-primary transition-colors hover:bg-white/5 hover:text-white"
+  >
+    <span>Save Draft & Return</span>
+  </button>
+</div>
+```
+
+### 处理函数示例
+```tsx
+const handleConfirm = () => {
+  // 保存当前步骤数据
+  localStorage.setItem('stepData', JSON.stringify(formData));
+  
+  // 导航到下一步
+  window.location.href = '/step5';
+};
+
+const handleSaveDraft = () => {
+  // 保存为草稿
+  localStorage.setItem('stepData', JSON.stringify({
+    ...formData,
+    isDraft: true
+  }));
+  
+  // 返回上一步
+  window.location.href = '/step3';
+};
+```
+
+---
+
+## 禁止事项（严格禁止）
+
+1. ❌ **禁止**使用其他 hover 效果覆盖推拉门动画（如 `hover:scale-[1.02]`, `hover:shadow-lg`）
+2. ❌ **禁止**修改按钮高度（必须保持 `h-14`，即 56px）
+3. ❌ **禁止**修改按钮内边距（必须保持 `px-8`，即左右各 32px）
+4. ❌ **禁止**移除 `btn-nav-forward` 或 `btn-nav-back` 类
+5. ❌ **禁止**修改布局容器类名（必须保持 `flex flex-col sm:flex-row-reverse`）
+6. ❌ **禁止**改变按钮位置（进入下一步必须在右侧，返回上一步必须在左侧）
+7. ❌ **禁止**修改字体样式（必须保持 `text-base font-bold leading-normal tracking-[0.015em]`）
+8. ❌ **禁止**使用不同的动画效果替代推拉门效果
+
+---
+
+## 检查清单
+
+在实现导航按钮时，请确保：
+
+- [ ] 使用了正确的容器布局类名：`mt-auto flex flex-col sm:flex-row-reverse items-center justify-between gap-4 pt-6 border-t border-border-dark`
+- [ ] 进入下一步按钮使用了 `btn-nav-forward` 类
+- [ ] 返回上一步按钮使用了 `btn-nav-back` 类
+- [ ] 按钮高度为 `h-14` (56px)
+- [ ] 按钮内边距为 `px-8` (左右各 32px)
+- [ ] 字体样式为 `text-base font-bold leading-normal tracking-[0.015em]`
+- [ ] 响应式布局正确（小屏幕垂直，大屏幕水平）
+- [ ] 推拉门动画效果正常工作（hover 时有滑动和提升效果）
+- [ ] 禁用状态样式正确（如果支持禁用）
+- [ ] 按钮文字符合规范
+- [ ] 点击行为正确（保存数据并导航）
+- [ ] 没有添加冲突的 hover 效果
+
+---
+
+## 相关文件
+
+- **CSS 动画定义**: `app/globals.css` (第 121-293 行)
+- **参考实现**: 
+  - `app/(onboard)/step3/page.tsx` (第 1810-1838 行)
+  - `app/(onboard)/step4/page.tsx` (第 890-907 行)
+
+---
+
+## 应用要求
+
+### 必须应用此规范的页面
+- ✅ Step 1: 司法管辖区选择
+- ✅ Step 2: 文档收集
+- ✅ Step 3: 文档审查和 UBO 识别
+- ✅ Step 4: Interactive Ownership Structure
+- ✅ **Step 5: 待开发** - **必须应用此规范**
+- ✅ **Step 6: 待开发** - **必须应用此规范**
+- ✅ **Step 7: 待开发** - **必须应用此规范**
+- ✅ **Step 8: 待开发** - **必须应用此规范**
+- ✅ **Step 9: 待开发** - **必须应用此规范**
+
+### 应用方式
+1. 在开发 Step 5-9 时，**必须**参考此规范
+2. 复制完整的按钮布局代码
+3. 根据具体步骤调整按钮文字和点击处理函数
+4. 确保推拉门动画效果正常工作
+
+---
+
+**最后更新**: 2025年1月
+**维护者**: VeriTrust 产品团队
+**版本**: 1.0
