@@ -434,7 +434,6 @@ export default function Step6Page() {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <p className="text-sm font-medium text-text-primary">Step 6 of 9: UBO Verification</p>
-              <p className="text-sm text-text-secondary">67%</p>
             </div>
             <div className="h-1 w-full rounded-full bg-border-dark">
               <div className="h-1 w-[67%] rounded-full bg-primary transition-all duration-300"></div>

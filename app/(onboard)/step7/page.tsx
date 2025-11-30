@@ -608,7 +608,6 @@ const remainingRequiredPendingItems = useMemo(
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-text-primary">Step 7 of 9: Due Diligence Forms</p>
-                <p className="text-sm text-text-secondary">{formsReadiness}%</p>
               </div>
               <div className="h-1 w-full rounded-full bg-border-dark">
                 <div

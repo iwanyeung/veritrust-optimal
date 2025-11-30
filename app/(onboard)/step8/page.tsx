@@ -621,7 +621,6 @@ export default function Step8Page() {
                 <p className="text-sm font-medium text-text-primary" style={{ minWidth: '0' }}>
                   Step 8 of 9: Signatory Role Assignment & E-Signing
                 </p>
-                <p className="text-sm text-text-secondary">{overallProgress}%</p>
               </div>
               <div className="h-1 w-full rounded-full bg-border-dark">
                 <div

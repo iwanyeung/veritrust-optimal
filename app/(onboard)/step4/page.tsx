@@ -664,7 +664,6 @@ export default function Step4Page() {
     
     return (
       <li key={index} className="flex flex-col items-center flex-shrink-0" style={{ width: '240px', maxWidth: '240px' }}>
-        <div className="h-6 w-0.5 bg-primary/30"></div>
         <div className="flex flex-col items-center gap-3 rounded-lg border-2 border-primary/30 bg-background-dark p-4 transition-all hover:border-primary/50 hover:bg-border-dark cursor-pointer" style={{ width: '100%', maxWidth: '100%', minHeight: '200px', boxSizing: 'border-box', overflow: 'hidden' }}>
           {shareholder.avatar ? (
             <div 
@@ -811,7 +810,7 @@ export default function Step4Page() {
                 </div>
               </div>
             ) : (
-              <div className="relative w-full overflow-hidden rounded-xl bg-card-dark border border-border-dark p-4 sm:p-6">
+              <div className="relative w-full rounded-xl bg-card-dark border border-border-dark p-4 sm:p-6" style={{ overflow: 'visible' }}>
                 {/* Chart Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div className="flex items-center gap-4">
@@ -887,8 +886,8 @@ export default function Step4Page() {
 
                 {/* Ownership Chart - 自上而下的布局 */}
                 <div 
-                  className={`w-full overflow-hidden ${isEditMode ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}`}
-                  style={{ maxWidth: '100%' }}
+                  className={`w-full ${isEditMode ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'}`}
+                  style={{ maxWidth: '100%', overflow: 'visible' }}
                   onMouseDown={handleMouseDown}
                   onMouseMove={handleMouseMove}
                   onMouseUp={handleMouseUp}
@@ -905,10 +904,10 @@ export default function Step4Page() {
                       transition: isDragging ? 'none' : 'transform 0.3s ease-out'
                     }}
                   >
-                    <ul className="flex flex-col items-center p-0 w-full" style={{ maxWidth: '100%' }}>
+                    <ul className="flex flex-col items-center p-0 w-full" style={{ maxWidth: '100%', overflow: 'visible' }}>
                     {/* Level 2: UBOs (最上方) */}
                     {level2Shareholders.length > 0 && (
-                      <li className="flex flex-col items-center w-full mb-8">
+                      <li className="flex flex-col items-center w-full mb-8" style={{ overflow: 'visible', position: 'relative', zIndex: 1, background: 'transparent' }}>
                         {/* Level 2 验证错误提示 */}
                         {isEditMode && validationErrors.level2 && (
                           <div className="mb-4 w-full px-4 mx-auto" style={{ maxWidth: '100%', boxSizing: 'border-box' }}>
@@ -920,7 +919,6 @@ export default function Step4Page() {
                         )}
                         {/* Level 2 Shareholders Row */}
                         <div className="relative w-full">
-                          <div className="absolute -bottom-px left-1/2 -translate-x-1/2 h-px w-full bg-border-dark"></div>
                           <ol className="flex w-full justify-center items-start pb-6 gap-4 sm:gap-6 flex-wrap">
                             {level2Shareholders.map((shareholder, index) => renderShareholderCard(shareholder, index))}
                           </ol>
@@ -928,10 +926,45 @@ export default function Step4Page() {
 
                         {/* Connection Lines from Level 2 to Level 1 */}
                         {level1Shareholders.length > 0 && (
-                          <div className="flex w-full justify-center gap-4 sm:gap-6 mt-4">
-                            {level2Shareholders.map((_, index) => (
-                              <div key={index} className="h-8 w-0.5 bg-primary/40"></div>
-                            ))}
+                          <div className="relative w-full mt-4" style={{ minHeight: '48px', overflow: 'visible', zIndex: 10, background: 'transparent' }}>
+                            {/* 垂直线容器 - 与卡片布局完全一致 */}
+                            <div className="flex w-full justify-center gap-4 sm:gap-6" style={{ position: 'absolute', top: 0, zIndex: 10 }}>
+                              {level2Shareholders.map((_, index) => (
+                                <div key={index} style={{ width: '240px', display: 'flex', justifyContent: 'center' }}>
+                                  {/* 垂直线：延伸到水平线位置，确保重叠 */}
+                                  <div className="bg-green-500" style={{ width: '2px', height: '27px', zIndex: 20 }}></div>
+                                </div>
+                              ))}
+                            </div>
+                            
+                            {/* 水平连接线 - 确保与垂直线重叠 */}
+                            {level2Shareholders.length > 1 && (
+                              <div
+                                className="absolute bg-green-500"
+                                style={{
+                                  top: '25px',
+                                  left: '50%',
+                                  height: '2px',
+                                  // 精确宽度：从第一个卡片中心到最后一个卡片中心
+                                  width: `${(level2Shareholders.length - 1) * 264}px`, // 240px (card) + 24px (gap)
+                                  transform: 'translateX(-50%)',
+                                  zIndex: 20,
+                                }}
+                              ></div>
+                            )}
+                            
+                            {/* 中心垂直线 - 与水平线完全重叠，延伸到容器外部确保连接 */}
+                            <div
+                              className="absolute bg-green-500"
+                              style={{
+                                top: '25px',
+                                left: '50%',
+                                width: '2px',
+                                height: '50px', // 延伸到足够远，确保与下方垂直线连接
+                                transform: 'translateX(-50%)',
+                                zIndex: 20,
+                              }}
+                            ></div>
                           </div>
                         )}
                       </li>
@@ -939,7 +972,7 @@ export default function Step4Page() {
 
                     {/* Level 1: Holding Company (中间层) */}
                     {level1Shareholders.length > 0 && (
-                      <li className="flex flex-col items-center w-full mb-8">
+                      <li className="flex flex-col items-center w-full mb-8" style={{ overflow: 'visible', position: 'relative', zIndex: 1, background: 'transparent' }}>
                         {/* Level 1 验证错误提示 */}
                         {isEditMode && validationErrors.level1 && (
                           <div className="mb-4 w-full px-4 mx-auto" style={{ maxWidth: '100%', boxSizing: 'border-box' }}>
@@ -1007,9 +1040,9 @@ export default function Step4Page() {
 
                             return (
                               <div key={index} className="flex flex-col items-center">
-                                {/* Connection Line from Level 1 to Company */}
-                                <div className="mb-4 flex w-full justify-center">
-                                  <div className="h-8 w-0.5 bg-primary/60"></div>
+                                {/* Connection Line from Level 1 to Company - 与上方垂直线重叠 */}
+                                <div className="mb-4 flex w-full justify-center" style={{ overflow: 'visible', position: 'relative', zIndex: 10 }}>
+                                  <div className="bg-green-500" style={{ width: '2px', height: '32px', marginTop: '-2px', zIndex: 20 }}></div>
                                 </div>
 
                                 {/* Level 1 Shareholder Card */}
@@ -1103,11 +1136,11 @@ export default function Step4Page() {
                     )}
 
                     {/* Company Node (最下方) */}
-                    <li className="flex flex-col items-center w-full">
-                      {/* Connection Line from Level 1 to Company */}
+                    <li className="flex flex-col items-center w-full" style={{ overflow: 'visible', position: 'relative', zIndex: 1, background: 'transparent' }}>
+                      {/* Connection Line from Level 1 to Company - 与上方垂直线重叠 */}
                       {level1Shareholders.length > 0 && (
-                        <div className="mb-4 flex w-full justify-center">
-                          <div className="relative h-8 w-0.5 bg-primary"></div>
+                        <div className="mb-4 flex w-full justify-center" style={{ overflow: 'visible', position: 'relative', zIndex: 10 }}>
+                          <div className="relative bg-green-500" style={{ width: '2px', height: '32px', marginTop: '-2px', zIndex: 20 }}></div>
                         </div>
                       )}
 
