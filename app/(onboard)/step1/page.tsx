@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/shared/Card';
+import Galaxy from '@/components/shared/Galaxy';
 
 const JURISDICTIONS = [
   { value: 'HK', label: 'Hong Kong' },
@@ -95,8 +96,28 @@ export default function Step1Page() {
   };
 
   return (
-    <div className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full" style={{ maxWidth: '672px' }}>
+    <div className="relative flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-8 min-h-screen">
+      {/* Galaxy 背景层 */}
+      <div className="absolute inset-0 z-0">
+        <Galaxy
+          transparent={true}
+          density={0.8}
+          starSpeed={0.3}
+          speed={0.5}
+          glowIntensity={0.2}
+          saturation={0.3}
+          hueShift={140}
+          twinkleIntensity={0.2}
+          rotationSpeed={0.05}
+          mouseInteraction={true}
+          mouseRepulsion={true}
+          repulsionStrength={1.5}
+          autoCenterRepulsion={0}
+        />
+      </div>
+      
+      {/* 内容层 */}
+      <div className="relative z-10 w-full" style={{ maxWidth: '672px' }}>
         {/* Main Content Card - 完全按照原始HTML设计和设计规范 */}
         <Card className="flex flex-col gap-8 p-8" style={{ width: '100%', maxWidth: '100%' }}>
           {/* ProgressBar Component */}
