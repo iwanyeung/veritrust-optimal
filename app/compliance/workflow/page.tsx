@@ -1,85 +1,167 @@
 'use client';
 
-import { useState } from 'react';
-import { Card } from '@/components/shared/Card';
-import { Button } from '@/components/shared/Button';
+import { useState, useCallback, useEffect } from 'react';
+import { ReactFlowProvider, useNodesState, useEdgesState, addEdge, Connection, Edge } from 'reactflow';
+import { NodePalette } from '@/components/workflow/NodePalette';
+import { WorkflowCanvas } from '@/components/workflow/WorkflowCanvas';
+import { NodeConfigPanel } from '@/components/workflow/NodeConfigPanel';
+import { WorkflowToolbar } from '@/components/workflow/WorkflowToolbar';
+import { WorkflowNode, WorkflowTemplate } from '@/types/workflow';
+import { validateWorkflow, createDefaultWeb3Workflow } from '@/lib/workflow-utils';
 
-export default function WorkflowEditorPage() {
-  const [workflows] = useState([
-    { id: 'wf1', name: 'Standard KYC Workflow', status: 'active', lastModified: '2024-11-30' },
-    { id: 'wf2', name: 'High Risk Review Workflow', status: 'active', lastModified: '2024-11-28' },
-    { id: 'wf3', name: 'Fast Track Approval', status: 'draft', lastModified: '2024-11-25' },
-  ]);
+function WorkflowEditorContent() {
+  const [nodes, setNodes, onNodesChange] = useNodesState<WorkflowNode['data']>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [template, setTemplate] = useState<WorkflowTemplate>(WorkflowTemplate.WEB3_STANDARD);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // 初始化默认工作流 - 仅在首次加载且没有节点时执行
+  useEffect(() => {
+    if (!isInitialized && nodes.length === 0 && edges.length === 0) {
+      try {
+        const defaultWorkflow = createDefaultWeb3Workflow();
+        setNodes(defaultWorkflow.nodes as any);
+        setEdges(defaultWorkflow.edges);
+        setIsInitialized(true);
+      } catch (error) {
+        console.error('Error initializing default workflow:', error);
+      }
+    }
+  }, [isInitialized, nodes.length, edges.length, setNodes, setEdges]);
+
+  // 处理模板切换 - 清空画布并重新加载对应模板
+  const handleTemplateChange = useCallback((newTemplate: WorkflowTemplate) => {
+    // 清空画布
+    setNodes([]);
+    setEdges([]);
+    setSelectedNodeId(null);
+    
+    // 更新模板
+    setTemplate(newTemplate);
+    
+    // 如果切换到 Web3 Standard，加载默认工作流
+    if (newTemplate === WorkflowTemplate.WEB3_STANDARD) {
+      try {
+        const defaultWorkflow = createDefaultWeb3Workflow();
+        // 延迟加载，确保画布已清空
+        setTimeout(() => {
+          setNodes(defaultWorkflow.nodes as any);
+          setEdges(defaultWorkflow.edges);
+        }, 0);
+      } catch (error) {
+        console.error('Error loading default workflow:', error);
+      }
+    }
+    // Banking Basic 和 Custom 模板保持画布为空，让用户自己构建
+  }, [setNodes, setEdges]);
+
+  const selectedNode = (nodes.find(node => node.id === selectedNodeId) as WorkflowNode | undefined) || null;
+
+  const onConnect = useCallback(
+    (params: Connection) => {
+      setEdges((eds) => addEdge(params, eds));
+    },
+    [setEdges]
+  );
+
+  const handleNodeClick = useCallback((event: React.MouseEvent, node: any) => {
+    setSelectedNodeId(node.id === selectedNodeId ? null : node.id);
+  }, [selectedNodeId]);
+
+  const handleConfigChange = useCallback((nodeId: string, config: any) => {
+    setNodes((nds) =>
+      nds.map((node) =>
+        node.id === nodeId
+          ? {
+              ...node,
+              data: {
+                ...node.data,
+                config: {
+                  ...(node.data.config || {}),
+                  ...config,
+                },
+              },
+            }
+          : node
+      )
+    );
+  }, [setNodes]);
+
+  const handleSaveTemplate = useCallback(() => {
+    const workflowData = {
+      nodes,
+      edges,
+      template,
+      timestamp: new Date().toISOString(),
+    };
+    console.log('Saving workflow template:', workflowData);
+    // TODO: 实现保存到后端或本地存储
+    alert('Workflow template saved!');
+  }, [nodes, edges, template]);
+
+  const handleTestWorkflow = useCallback(() => {
+    const workflowNodes = nodes as unknown as WorkflowNode[];
+    const validation = validateWorkflow(workflowNodes, edges);
+    if (validation.valid) {
+      console.log('Testing workflow:', { nodes, edges });
+      // TODO: 实现工作流测试逻辑
+      alert('Workflow test started!');
+    } else {
+      alert(`Workflow validation failed:\n${validation.errors.join('\n')}`);
+    }
+  }, [nodes, edges]);
+
+  const handleDeploy = useCallback(() => {
+    const workflowNodes = nodes as unknown as WorkflowNode[];
+    const validation = validateWorkflow(workflowNodes, edges);
+    if (validation.valid) {
+      console.log('Deploying workflow:', { nodes, edges });
+      // TODO: 实现部署到生产环境的逻辑
+      if (confirm('Are you sure you want to deploy this workflow to production?')) {
+        alert('Workflow deployed successfully!');
+      }
+    } else {
+      alert(`Cannot deploy: Workflow validation failed:\n${validation.errors.join('\n')}`);
+    }
+  }, [nodes, edges]);
 
   return (
-    <>
-      <header className="sticky top-0 z-10 flex items-center justify-between whitespace-nowrap border-b border-border-dark px-8 py-4 bg-background-dark/80 backdrop-blur-sm">
-        <h2 className="text-text-primary text-xl font-bold leading-tight">Workflow Builder</h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
-          <Button variant="primary" size="md" className="flex-shrink-0">
-            <span className="material-symbols-outlined mr-2">add</span>
-            New Workflow
-          </Button>
-          <button className="relative flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 min-w-[40px] min-h-[40px] bg-card-dark text-text-secondary hover:text-text-primary transition-colors duration-200 flex-shrink-0">
-            <span className="material-symbols-outlined text-xl">notifications</span>
-            <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-primary text-black text-[10px] font-semibold leading-none">
-              3
-            </span>
-          </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
-        </div>
-      </header>
+    <div className="flex flex-col h-[100vh] w-full overflow-hidden">
+      <WorkflowToolbar
+        template={template}
+        onTemplateChange={handleTemplateChange}
+        onSaveTemplate={handleSaveTemplate}
+        onTestWorkflow={handleTestWorkflow}
+        onDeploy={handleDeploy}
+      />
 
-      <div className="p-8">
-        <div className="mb-6">
-          <p className="text-text-secondary mb-4">
-            No-Code Workflow Editor allows you to create and manage compliance workflows visually.
-            Drag and drop nodes to build your workflow.
-          </p>
-        </div>
+      <div className="flex flex-1 overflow-hidden w-full min-h-0">
+        <NodePalette />
+        
+        <WorkflowCanvas
+          nodes={nodes as unknown as WorkflowNode[]}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          onNodeClick={handleNodeClick}
+          selectedNodeId={selectedNodeId}
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          {workflows.map((workflow) => (
-            <Card key={workflow.id} className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <h3 className="text-text-primary text-lg font-bold">{workflow.name}</h3>
-                <span className={`px-2 py-1 rounded text-xs ${
-                  workflow.status === 'active' ? 'bg-primary/20 text-primary' : 'bg-text-secondary/20 text-text-secondary'
-                }`}>
-                  {workflow.status}
-                </span>
-              </div>
-              <p className="text-text-secondary text-sm mb-4">
-                Last modified: {workflow.lastModified}
-              </p>
-              <div className="flex gap-2">
-                <Button variant="primary" size="sm" className="flex-1">
-                  Edit
-                </Button>
-                <Button variant="secondary" size="sm" className="flex-1">
-                  Duplicate
-                </Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        <Card className="p-8">
-          <div className="text-center">
-            <span className="material-symbols-outlined text-text-secondary text-6xl mb-4">
-              account_tree
-            </span>
-            <h3 className="text-text-primary text-xl font-bold mb-2">Workflow Editor</h3>
-            <p className="text-text-secondary mb-6">
-              The visual workflow editor will be implemented here using a drag-and-drop library like React Flow.
-            </p>
-            <Button variant="primary" size="md">
-              <span className="material-symbols-outlined mr-2">add</span>
-              Create New Workflow
-            </Button>
-          </div>
-        </Card>
+        <NodeConfigPanel
+          selectedNode={selectedNode}
+          onConfigChange={handleConfigChange}
+        />
       </div>
-    </>
+    </div>
+  );
+}
+
+export default function WorkflowEditorPage() {
+  return (
+    <ReactFlowProvider>
+      <WorkflowEditorContent />
+    </ReactFlowProvider>
   );
 }

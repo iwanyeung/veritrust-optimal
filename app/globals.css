@@ -423,3 +423,61 @@ textarea::-webkit-scrollbar-thumb:hover {
     transform: perspective(600px) rotateX(68deg) translate3d(0, 80px, 0);
   }
 }
+
+/* React Flow Controls 按钮样式优化 - 符合设计系统规范 */
+.react-flow__controls-button {
+  background: transparent !important;
+  border: 1px solid var(--color-border-dark) !important;
+  color: var(--color-text-primary) !important;
+  transition: all 0.2s ease-in-out !important;
+  border-radius: 0.5rem !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-primary) !important;
+  color: var(--color-background-dark) !important;
+  border-color: var(--color-primary) !important;
+  transform: scale(1.02) !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 255, 133, 0.2), 0 2px 4px -1px rgba(0, 255, 133, 0.1) !important;
+}
+
+.react-flow__controls-button:active {
+  transform: scale(0.98) !important;
+}
+
+.react-flow__controls-button svg {
+  fill: currentColor !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* MiniMap 样式优化 */
+.react-flow__minimap {
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease-in-out;
+}
+
+.react-flow__minimap:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.15) !important;
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(0, 0, 0, 0.6) !important;
+}
+
+.react-flow__minimap-node {
+  fill: var(--color-card-dark) !important;
+  stroke: var(--color-primary) !important;
+  stroke-width: 1.5 !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.react-flow__minimap-node:hover {
+  stroke-width: 2 !important;
+  filter: drop-shadow(0 0 4px var(--color-primary)) !important;
+}
