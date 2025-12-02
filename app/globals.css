@@ -6,6 +6,7 @@
   --color-background-light: #f5f8f7;
   --color-background-dark: #0A0F1F;
   --color-card-dark: #10172B;
+  --color-container-dark: #1C2333;
   --color-text-primary: #E0E0E0;
   --color-text-secondary: #A0A0A0;
   --color-border: #1f2937;
@@ -13,6 +14,10 @@
   --color-alert: #D9534F;
   --color-warning: #F0AD4E;
   --color-success: #00FF85;
+  --color-status-blue: #3b82f6;
+  --color-status-orange: #f97316;
+  --color-status-green: #22c55e;
+  --color-status-red: #ef4444;
 
   /* 字体系统 */
   --font-display: 'Inter', 'SF Pro Display', system-ui, sans-serif;

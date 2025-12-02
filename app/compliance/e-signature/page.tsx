@@ -1,11 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DataTable, Column } from '@/components/compliance/DataTable';
-import { FilterBar, Filter } from '@/components/compliance/FilterBar';
 import { StatusBadge } from '@/components/compliance/StatusBadge';
+import { ESignatureDetailPanel } from '@/components/compliance/ESignatureDetailPanel';
 import { Card } from '@/components/shared/Card';
 
 interface ESignature {
@@ -81,10 +80,10 @@ const mockSignatures: ESignature[] = [
 ];
 
 const statusMap: Record<ESignature['status'], { label: string; type: 'success' | 'warning' | 'error' | 'info' | 'pending' }> = {
-  pending: { label: 'Pending', type: 'pending' },
-  sent: { label: 'Sent', type: 'info' },
-  signed: { label: 'Signed', type: 'success' },
-  declined: { label: 'Declined', type: 'error' },
+  pending: { label: 'Awaiting Review', type: 'warning' },
+  sent: { label: 'Pending Signatures', type: 'info' },
+  signed: { label: 'Completed', type: 'success' },
+  declined: { label: 'Rejected', type: 'error' },
   expired: { label: 'Expired', type: 'warning' },
 };
 
@@ -92,8 +91,13 @@ export default function ESignaturePage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ESignature['status'] | 'all'>('all');
+  const [teamMemberFilter, setTeamMemberFilter] = useState<string>('all');
+  const [projectFilter, setProjectFilter] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<string>('date-created');
   const [selectedRows, setSelectedRows] = useState<Set<string>>(new Set());
-  const [filters, setFilters] = useState<Filter[]>([]);
+  const [selectedSignature, setSelectedSignature] = useState<ESignature | null>(
+    mockSignatures.length > 0 ? mockSignatures[0] : null
+  );
 
   // Apply filters
   const filteredSignatures = useMemo(() => {
@@ -111,29 +115,6 @@ export default function ESignaturePage() {
     });
   }, [searchQuery, statusFilter]);
 
-  // Update filters display
-  useMemo(() => {
-    const newFilters: Filter[] = [];
-    if (statusFilter !== 'all') {
-      newFilters.push({
-        id: 'status',
-        label: 'Status',
-        value: statusMap[statusFilter].label,
-      });
-    }
-    setFilters(newFilters);
-  }, [statusFilter]);
-
-  const handleRemoveFilter = (id: string) => {
-    if (id === 'status') {
-      setStatusFilter('all');
-    }
-  };
-
-  const handleClearAllFilters = () => {
-    setStatusFilter('all');
-    setSearchQuery('');
-  };
 
   const handleSelectRow = (id: string, selected: boolean) => {
     const newSelected = new Set(selectedRows);
@@ -154,7 +135,7 @@ export default function ESignaturePage() {
   };
 
   const handleRowClick = (sig: ESignature) => {
-    router.push(`/compliance/e-signature/${sig.id}`);
+    setSelectedSignature(sig);
   };
 
   const formatDate = (dateString: string) => {
@@ -175,32 +156,34 @@ export default function ESignaturePage() {
     return daysUntilExpiry <= 3 && daysUntilExpiry > 0;
   };
 
+  // Calculate status counts
+  const statusCounts = useMemo(() => {
+    return {
+      all: mockSignatures.length,
+      pending: mockSignatures.filter((s) => s.status === 'pending').length,
+      sent: mockSignatures.filter((s) => s.status === 'sent').length,
+      signed: mockSignatures.filter((s) => s.status === 'signed').length,
+      declined: mockSignatures.filter((s) => s.status === 'declined').length,
+      expired: mockSignatures.filter((s) => s.status === 'expired').length,
+    };
+  }, []);
+
   const columns: Column<ESignature>[] = [
     {
       key: 'documentName',
       label: 'Document',
       render: (item) => (
-        <div>
-          <Link
-            href={`/compliance/e-signature/${item.id}`}
-            className="text-primary hover:underline font-medium"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="text-text-primary text-sm font-normal">
             {item.documentName}
-          </Link>
-          {item.applicantId && (
-            <p className="text-text-secondary text-xs mt-1">Applicant: {item.applicantId}</p>
-          )}
         </div>
       ),
     },
     {
       key: 'signerName',
-      label: 'Signer',
+      label: 'Assignee',
       render: (item) => (
-        <div>
-          <p className="text-text-primary font-medium">{item.signerName}</p>
-          <p className="text-text-secondary text-xs">{item.signerEmail}</p>
+        <div className="text-text-secondary text-sm font-normal">
+          {item.signerName}
         </div>
       ),
     },
@@ -214,46 +197,29 @@ export default function ESignaturePage() {
     },
     {
       key: 'sentAt',
-      label: 'Sent',
+      label: 'Last Updated',
       render: (item) => (
-        <span className="text-text-secondary text-sm">{formatDate(item.sentAt)}</span>
-      ),
-    },
-    {
-      key: 'signedAt',
-      label: 'Signed',
-      render: (item) => (
-        <span className="text-text-secondary text-sm">
-          {item.signedAt ? formatDate(item.signedAt) : '-'}
+        <span className="text-text-secondary text-sm font-normal">
+          {formatDate(item.signedAt || item.sentAt)}
         </span>
       ),
     },
     {
       key: 'expiresAt',
-      label: 'Expires',
+      label: 'Due Date',
       render: (item) => {
-        const isExpiring = isExpiringSoon(item.expiresAt);
+        const expiryDate = new Date(item.expiresAt);
+        const dateStr = expiryDate.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        });
         return (
-          <span className={`text-sm ${isExpiring ? 'text-amber-500 font-medium' : 'text-text-secondary'}`}>
-            {formatDate(item.expiresAt)}
-            {isExpiring && (
-              <span className="material-symbols-outlined text-amber-500 text-sm ml-1">warning</span>
-            )}
+          <span className="text-text-secondary text-sm font-normal">
+            {dateStr}
           </span>
         );
       },
-    },
-    {
-      key: 'reminderCount',
-      label: 'Reminders',
-      render: (item) => (
-        <div className="flex items-center gap-1">
-          <span className="text-text-secondary text-sm">{item.reminderCount}</span>
-          {item.reminderCount > 0 && (
-            <span className="material-symbols-outlined text-amber-500 text-sm">notifications_active</span>
-          )}
-        </div>
-      ),
     },
   ];
 
@@ -288,6 +254,12 @@ export default function ESignaturePage() {
               </button>
             </div>
           )}
+          <button
+            onClick={() => router.push('/compliance/e-signature/new')}
+            className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-10 px-4 bg-primary text-background-dark text-sm font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+          >
+            <span className="truncate">New Signature Request</span>
+          </button>
           <button className="relative flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 min-w-[40px] min-h-[40px] bg-card-dark text-text-secondary hover:text-text-primary transition-colors duration-200 flex-shrink-0">
             <span className="material-symbols-outlined text-xl">notifications</span>
             <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-primary text-black text-[10px] font-semibold leading-none">
@@ -298,66 +270,70 @@ export default function ESignaturePage() {
         </div>
       </header>
 
-      <div className="p-8">
-        {/* Filters */}
-        <div className="mb-6 flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <label className="text-text-secondary text-sm font-medium">Status:</label>
-            <select
-              className="px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as ESignature['status'] | 'all')}
-            >
-              <option value="all">All</option>
-              <option value="pending">Pending</option>
-              <option value="sent">Sent</option>
-              <option value="signed">Signed</option>
-              <option value="declined">Declined</option>
-              <option value="expired">Expired</option>
-            </select>
+      <main className="flex-1 p-8 grid grid-cols-12 gap-6">
+        {/* Left Column - Table */}
+        <div className="col-span-12 lg:col-span-7 flex flex-col gap-6">
+          {/* Status Counters */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('all')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Total</p>
+              <p className="text-text-primary text-xl font-bold">{statusCounts.all}</p>
+            </Card>
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('pending')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Awaiting Review</p>
+              <p className="text-amber-500 text-xl font-bold">{statusCounts.pending}</p>
+            </Card>
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('sent')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Pending Signatures</p>
+              <p className="text-status-blue text-xl font-bold">{statusCounts.sent}</p>
+            </Card>
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('signed')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Completed</p>
+              <p className="text-status-green text-xl font-bold">{statusCounts.signed}</p>
+            </Card>
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('declined')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Rejected</p>
+              <p className="text-status-red text-xl font-bold">{statusCounts.declined}</p>
+            </Card>
+            <Card className="p-3 cursor-pointer hover:bg-primary/10 transition-colors" onClick={() => setStatusFilter('expired')}>
+              <p className="text-text-secondary text-xs font-medium mb-1">Expired</p>
+              <p className="text-amber-500 text-xl font-bold">{statusCounts.expired}</p>
+            </Card>
           </div>
-          <div className="flex-1" />
-          <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-background-dark hover:bg-primary/90 transition-colors text-sm font-medium">
-            <span className="material-symbols-outlined text-lg">add</span>
-            <span>New Signature Request</span>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex gap-2 flex-wrap">
+              <button
+                onClick={() => {}}
+                className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-container-dark pl-3 pr-2 hover:bg-white/10 transition-colors"
+              >
+                <p className="text-text-primary text-sm font-medium leading-normal">Status: {statusFilter === 'all' ? 'All' : statusMap[statusFilter].label}</p>
+                <span className="material-symbols-outlined text-text-secondary">arrow_drop_down</span>
+              </button>
+              <button
+                onClick={() => {}}
+                className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-container-dark pl-3 pr-2 hover:bg-white/10 transition-colors"
+              >
+                <p className="text-text-primary text-sm font-medium leading-normal">Team Member</p>
+                <span className="material-symbols-outlined text-text-secondary">arrow_drop_down</span>
+              </button>
+              <button
+                onClick={() => {}}
+                className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-container-dark pl-3 pr-2 hover:bg-white/10 transition-colors"
+              >
+                <p className="text-text-primary text-sm font-medium leading-normal">Project</p>
+                <span className="material-symbols-outlined text-text-secondary">arrow_drop_down</span>
+              </button>
+              <button
+                onClick={() => {}}
+                className="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-lg bg-container-dark pl-3 pr-2 hover:bg-white/10 transition-colors"
+              >
+                <p className="text-text-primary text-sm font-medium leading-normal">Sort by: Date Created</p>
+                <span className="material-symbols-outlined text-text-secondary">arrow_drop_down</span>
           </button>
         </div>
-
-        {/* Active Filters */}
-        <FilterBar
-          filters={filters}
-          onRemoveFilter={handleRemoveFilter}
-          onClearAll={handleClearAllFilters}
-        />
-
-        {/* Stats Summary */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Total</p>
-            <p className="text-text-primary text-2xl font-bold">{mockSignatures.length}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Pending</p>
-            <p className="text-text-primary text-2xl font-bold">
-              {mockSignatures.filter((s) => s.status === 'pending' || s.status === 'sent').length}
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Signed</p>
-            <p className="text-primary text-2xl font-bold">
-              {mockSignatures.filter((s) => s.status === 'signed').length}
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Expiring Soon</p>
-            <p className="text-amber-500 text-2xl font-bold">
-              {mockSignatures.filter((s) => isExpiringSoon(s.expiresAt)).length}
-            </p>
-          </Card>
         </div>
-
-        {/* Data Table */}
-        <Card className="p-0">
+          <div className="@container overflow-x-auto">
           <DataTable
             data={filteredSignatures}
             columns={columns}
@@ -369,8 +345,15 @@ export default function ESignaturePage() {
             getRowId={(item) => item.id}
             emptyMessage="No signature requests found"
           />
-        </Card>
+          </div>
       </div>
+
+        {/* Right Column - Detail Panel */}
+        <ESignatureDetailPanel
+          signature={selectedSignature}
+          onClose={() => setSelectedSignature(null)}
+        />
+      </main>
     </>
   );
 }

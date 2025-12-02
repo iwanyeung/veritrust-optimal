@@ -8,26 +8,31 @@ export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   label: string;
 }
 
-const statusStyles: Record<StatusType, { bg: string; text: string; border?: string }> = {
+const statusStyles: Record<StatusType, { bg: string; text: string; dot: string }> = {
   success: {
-    bg: 'bg-primary/20',
-    text: 'text-primary',
+    bg: 'bg-status-green/10',
+    text: 'text-status-green',
+    dot: 'bg-status-green',
   },
   warning: {
-    bg: 'bg-amber-500/20',
-    text: 'text-amber-500',
+    bg: 'bg-status-orange/10',
+    text: 'text-status-orange',
+    dot: 'bg-status-orange',
   },
   error: {
-    bg: 'bg-red-500/20',
-    text: 'text-red-500',
+    bg: 'bg-status-red/10',
+    text: 'text-status-red',
+    dot: 'bg-status-red',
   },
   info: {
-    bg: 'bg-blue-500/20',
-    text: 'text-blue-500',
+    bg: 'bg-status-blue/10',
+    text: 'text-status-blue',
+    dot: 'bg-status-blue',
   },
   pending: {
     bg: 'bg-text-secondary/20',
     text: 'text-text-secondary',
+    dot: 'bg-text-secondary',
   },
 };
 
@@ -39,13 +44,14 @@ export const StatusBadge = forwardRef<HTMLSpanElement, StatusBadgeProps>(
       <span
         ref={ref}
         className={clsx(
-          'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium',
+          'inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium',
           styles.bg,
           styles.text,
           className
         )}
         {...props}
       >
+        <span className={clsx('size-1.5 rounded-full', styles.dot)}></span>
         {label}
       </span>
     );

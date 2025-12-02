@@ -47,16 +47,16 @@ export function DataTable<T>({
   };
 
   return (
-    <div className="rounded-lg bg-card-dark border border-border-dark overflow-hidden">
+    <div className="w-full overflow-hidden rounded-lg border border-white/10 bg-container-dark">
       <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-card-dark border-b border-border-dark">
-            <tr>
+        <table className="w-full text-left">
+          <thead>
+            <tr className="bg-background-dark">
               {selectable && (
-                <th className="px-6 py-4 text-left">
+                <th className="p-4 w-12">
                   <input
                     type="checkbox"
-                    className="size-5 cursor-pointer rounded border-white/20 bg-white/5 text-primary focus:ring-primary focus:ring-offset-background-dark"
+                    className="h-5 w-5 rounded border-primary/30 border-2 bg-transparent text-primary checked:bg-primary checked:border-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 focus:border-primary cursor-pointer accent-primary"
                     checked={allSelected}
                     ref={(input) => {
                       if (input) input.indeterminate = someSelected && !allSelected;
@@ -68,14 +68,14 @@ export function DataTable<T>({
               {columns.map((column) => (
                 <th
                   key={column.key}
-                  className="px-6 py-4 text-left text-sm font-semibold text-text-primary"
+                  className="px-4 py-3 text-left text-text-primary text-xs font-medium uppercase tracking-wider"
                 >
                   {column.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border-dark">
+          <tbody className="divide-y divide-white/10">
             {data.length === 0 ? (
               <tr>
                 <td
@@ -93,24 +93,27 @@ export function DataTable<T>({
                   <tr
                     key={rowId}
                     className={clsx(
-                      'hover:bg-primary/5 transition-colors',
+                      'hover:bg-background-dark cursor-pointer transition-colors',
                       onRowClick && 'cursor-pointer',
-                      isSelected && 'bg-primary/10'
+                      isSelected && 'bg-primary/5 border border-primary'
                     )}
                     onClick={() => onRowClick?.(item)}
                   >
                     {selectable && (
-                      <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
+                      <td className="p-4" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
-                          className="size-5 cursor-pointer rounded border-white/20 bg-white/5 text-primary focus:ring-primary focus:ring-offset-background-dark"
+                          className={clsx(
+                            'h-5 w-5 rounded border-primary/30 border-2 bg-transparent text-primary checked:bg-primary checked:border-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 focus:border-primary cursor-pointer accent-primary',
+                            isSelected && 'checked'
+                          )}
                           checked={isSelected}
                           onChange={(e) => onSelectRow?.(rowId, e.target.checked)}
                         />
                       </td>
                     )}
                     {columns.map((column) => (
-                      <td key={column.key} className="px-6 py-4 text-sm text-text-primary">
+                      <td key={column.key} className="px-4 py-3 text-text-primary text-sm font-normal">
                         {column.render ? column.render(item) : (item as any)[column.key]}
                       </td>
                     ))}
