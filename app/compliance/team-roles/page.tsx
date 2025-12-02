@@ -1,192 +1,347 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { DataTable, Column } from '@/components/compliance/DataTable';
-import { StatusBadge } from '@/components/compliance/StatusBadge';
-import { Card } from '@/components/shared/Card';
+import { PermissionGroup, Role, Member, PermissionConflict } from '@/lib/types/team-roles';
+import { allPermissionGroups, permissionConflicts, getMembersByGroupId } from '@/lib/mock/teamRolesData';
+import { PermissionGroupList } from '@/components/compliance/PermissionGroupList';
+import { OrgChart } from '@/components/compliance/OrgChart';
+import { WorkloadOverview } from '@/components/compliance/WorkloadOverview';
+import { PermissionPreviewPanel } from '@/components/compliance/PermissionPreviewPanel';
+import { RoleConfigModal } from '@/components/compliance/RoleConfigModal';
+import { MemberManagementModal } from '@/components/compliance/MemberManagementModal';
 
-interface Role {
-  id: string;
-  name: string;
-  description: string;
-  memberCount: number;
-  permissions: string[];
-  status: 'active' | 'inactive';
-  createdAt: string;
-}
-
-const mockRoles: Role[] = [
-  {
-    id: 'role1',
-    name: 'Compliance Officer',
-    description: 'Full access to compliance operations and review processes',
-    memberCount: 5,
-    permissions: ['view_applicants', 'review_applicants', 'approve_applicants', 'manage_documents', 'view_reports'],
-    status: 'active',
-    createdAt: '2024-01-15T00:00:00Z',
-  },
-  {
-    id: 'role2',
-    name: 'Reviewer',
-    description: 'Can review and flag applications for further review',
-    memberCount: 12,
-    permissions: ['view_applicants', 'review_applicants', 'flag_applicants'],
-    status: 'active',
-    createdAt: '2024-01-15T00:00:00Z',
-  },
-  {
-    id: 'role3',
-    name: 'Viewer',
-    description: 'Read-only access to compliance data',
-    memberCount: 8,
-    permissions: ['view_applicants', 'view_documents', 'view_reports'],
-    status: 'active',
-    createdAt: '2024-01-15T00:00:00Z',
-  },
-  {
-    id: 'role4',
-    name: 'Admin',
-    description: 'Full system administration access',
-    memberCount: 2,
-    permissions: ['*'],
-    status: 'active',
-    createdAt: '2024-01-10T00:00:00Z',
-  },
-];
+type TabType = 'team-members' | 'roles' | 'activity-log';
 
 export default function TeamRolesPage() {
   const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState<PermissionGroup | null>(
+    allPermissionGroups[0] || null
+  );
+  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('roles');
+  const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
+  const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [editingMember, setEditingMember] = useState<Member | null>(null);
 
-  const filteredRoles = useMemo(() => {
-    return mockRoles.filter((role) => {
-      return (
-        searchQuery === '' ||
-        role.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        role.description.toLowerCase().includes(searchQuery.toLowerCase())
+  // 获取选中权限组的成员
+  const groupMembers = useMemo(() => {
+    if (!selectedGroup) return [];
+    return getMembersByGroupId(selectedGroup.id);
+  }, [selectedGroup]);
+
+  // 检测权限冲突
+  const activeConflicts = useMemo(() => {
+    return permissionConflicts.filter((conflict) => {
+      // 检查冲突的权限组是否在当前选中的权限组中
+      return conflict.conflictingGroups.some((groupId) =>
+        allPermissionGroups.some((g) => g.id === groupId)
       );
     });
-  }, [searchQuery]);
+  }, []);
 
-  const handleRowClick = (role: Role) => {
-    router.push(`/compliance/team-roles/${role.id}`);
+  const handleSelectGroup = (group: PermissionGroup) => {
+    setSelectedGroup(group);
+    setSelectedRole(null);
+    setActiveTab('roles');
   };
 
-  const columns: Column<Role>[] = [
-    {
-      key: 'name',
-      label: 'Role Name',
-      render: (item) => (
-        <Link
-          href={`/compliance/team-roles/${item.id}`}
-          className="text-primary hover:underline font-medium"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {item.name}
-        </Link>
-      ),
-    },
-    {
-      key: 'description',
-      label: 'Description',
-      render: (item) => <span className="text-text-primary">{item.description}</span>,
-    },
-    {
-      key: 'memberCount',
-      label: 'Members',
-      render: (item) => <span className="text-text-primary">{item.memberCount}</span>,
-    },
-    {
-      key: 'permissions',
-      label: 'Permissions',
-      render: (item) => (
-        <span className="text-text-secondary text-sm">
-          {item.permissions.length === 1 && item.permissions[0] === '*' ? 'All Permissions' : `${item.permissions.length} permissions`}
-        </span>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (item) => (
-        <StatusBadge
-          status={item.status === 'active' ? 'success' : 'pending'}
-          label={item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-        />
-      ),
-    },
-  ];
+  const handleRoleClick = (role: Role) => {
+    setSelectedRole(role);
+  };
+
+  const handleMemberClick = (member: Member) => {
+    setEditingMember(member);
+    setIsMemberModalOpen(true);
+  };
+
+  const handleCreateGroup = () => {
+    // TODO: 打开创建权限组对话框
+    console.log('Create new group');
+  };
+
+  const handleCreateRole = () => {
+    setEditingRole(null);
+    setIsRoleModalOpen(true);
+  };
+
+  const handleEditRole = (role: Role) => {
+    setEditingRole(role);
+    setIsRoleModalOpen(true);
+  };
+
+  const handleSaveRole = (role: Role) => {
+    if (!selectedGroup) return;
+
+    // 更新权限组中的角色
+    const updatedGroup: PermissionGroup = {
+      ...selectedGroup,
+      roles: editingRole
+        ? selectedGroup.roles.map((r) => (r.id === role.id ? role : r))
+        : [...selectedGroup.roles, role],
+    };
+
+    // TODO: 在实际应用中，这里应该调用API保存
+    setSelectedGroup(updatedGroup);
+    setSelectedRole(role);
+  };
+
+  const handleAddMember = (memberData: Omit<Member, 'id' | 'joinedAt'>) => {
+    if (!selectedGroup) return;
+
+    const newMember: Member = {
+      ...memberData,
+      id: `member_${Date.now()}`,
+      joinedAt: new Date().toISOString(),
+    };
+
+    // TODO: 在实际应用中，这里应该调用API保存
+    console.log('Add member:', newMember);
+  };
+
+  const handleUpdateMember = (member: Member) => {
+    // TODO: 在实际应用中，这里应该调用API更新
+    console.log('Update member:', member);
+  };
+
+  const handleRemoveMember = (memberId: string) => {
+    // TODO: 在实际应用中，这里应该调用API删除
+    console.log('Remove member:', memberId);
+  };
+
+  const handleEditPermissions = () => {
+    if (selectedRole) {
+      handleEditRole(selectedRole);
+    }
+  };
 
   return (
     <>
+      {/* Header */}
       <header className="sticky top-0 z-10 flex items-center justify-between whitespace-nowrap border-b border-border-dark px-8 py-4 bg-background-dark/80 backdrop-blur-sm">
-        <h2 className="text-text-primary text-xl font-bold leading-tight">Team Roles Management</h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
-          <label className="flex flex-col !h-10 max-w-[280px] flex-shrink-0">
-            <div className="flex items-stretch rounded-lg h-full focus-within:ring-2 focus-within:ring-primary/50 focus-within:outline-none">
-              <div className="text-text-secondary flex items-center justify-center pl-3 pr-3 bg-card-dark rounded-l-lg min-w-[44px] flex-shrink-0">
-                <span className="material-symbols-outlined text-text-secondary text-xl">
-                  search
-                </span>
+        <div className="flex items-center gap-4">
+          <h2 className="text-text-primary text-xl font-bold leading-tight">Team Management</h2>
               </div>
-              <input
-                className="flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg text-text-primary focus:outline-0 border-none bg-card-dark h-full placeholder:text-text-secondary p-2 text-sm font-normal leading-normal"
-                placeholder="Search roles..."
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-          </label>
-          <Link
-            href="/compliance/team-roles/new"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-background-dark hover:bg-primary/90 transition-colors text-sm font-medium flex-shrink-0"
-          >
-            <span className="material-symbols-outlined text-lg">add</span>
-            <span>New Role</span>
-          </Link>
-          <button className="relative flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 min-w-[40px] min-h-[40px] bg-card-dark text-text-secondary hover:text-text-primary transition-colors duration-200 flex-shrink-0">
-            <span className="material-symbols-outlined text-xl">notifications</span>
-            <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-primary text-black text-[10px] font-semibold leading-none">
-              3
-            </span>
-          </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
-        </div>
       </header>
 
-      <div className="p-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Total Roles</p>
-            <p className="text-text-primary text-2xl font-bold">{mockRoles.length}</p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Active Roles</p>
-            <p className="text-primary text-2xl font-bold">
-              {mockRoles.filter((r) => r.status === 'active').length}
-            </p>
-          </Card>
-          <Card className="p-4">
-            <p className="text-text-secondary text-sm font-medium mb-1">Total Members</p>
-            <p className="text-text-primary text-2xl font-bold">
-              {mockRoles.reduce((sum, role) => sum + role.memberCount, 0)}
-            </p>
-          </Card>
+      {/* Tabs */}
+      <div className="border-b border-border-dark">
+        <div className="flex gap-8 px-8">
+          <button
+            className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-1 transition-colors ${
+              activeTab === 'team-members'
+                ? 'border-primary text-text-primary'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
+            }`}
+            onClick={() => setActiveTab('team-members')}
+          >
+            <p className="text-sm font-medium leading-normal">Team Members</p>
+          </button>
+          <button
+            className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-1 transition-colors ${
+              activeTab === 'roles'
+                ? 'border-primary text-text-primary'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
+            }`}
+            onClick={() => setActiveTab('roles')}
+          >
+            <p className="text-sm font-medium leading-normal">Team Roles Management</p>
+          </button>
+          <button
+            className={`flex flex-col items-center justify-center border-b-[3px] pb-[13px] pt-1 transition-colors ${
+              activeTab === 'activity-log'
+                ? 'border-primary text-text-primary'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
+            }`}
+            onClick={() => setActiveTab('activity-log')}
+          >
+            <p className="text-sm font-medium leading-normal">Activity Log</p>
+          </button>
         </div>
-
-        <Card className="p-0">
-          <DataTable
-            data={filteredRoles}
-            columns={columns}
-            onRowClick={handleRowClick}
-            getRowId={(item) => item.id}
-            emptyMessage="No roles found"
-          />
-        </Card>
       </div>
+
+      {/* 权限冲突警告 */}
+      {activeConflicts.length > 0 && (
+        <div className="flex items-center gap-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mx-8 mt-6">
+          <span className="material-symbols-outlined text-yellow-500 text-2xl">warning</span>
+          <div className="flex-grow">
+            <p className="text-yellow-500 text-sm font-bold">
+              Conflict Detected for {activeConflicts[0].userName}
+            </p>
+            <p className="text-text-secondary text-sm">
+              {activeConflicts[0].message}{' '}
+              <a className="font-semibold text-yellow-500 underline cursor-pointer" href="#">
+                Resolve now
+              </a>
+            </p>
+          </div>
+          <button className="text-text-secondary hover:text-text-primary">
+            <span className="material-symbols-outlined text-xl">close</span>
+          </button>
+        </div>
+      )}
+
+      {/* Main Content - 混合布局 */}
+      <div className="flex-1 p-8">
+        {activeTab === 'roles' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-280px)]">
+            {/* 左侧：权限组列表 (25%) */}
+            <div className="lg:col-span-3 flex flex-col min-h-0">
+              <PermissionGroupList
+                groups={allPermissionGroups}
+                selectedGroupId={selectedGroup?.id || null}
+                onSelectGroup={handleSelectGroup}
+                onCreateGroup={handleCreateGroup}
+              />
+            </div>
+
+            {/* 中间：组织架构图 + 工作负载概览 (50%) */}
+            <div className="lg:col-span-6 flex flex-col min-h-0" style={{ gap: '70px' }}>
+              <div className="flex-[2] min-h-0" style={{ minHeight: '600px' }}>
+                <OrgChart
+                  selectedGroup={selectedGroup}
+                  onRoleClick={handleRoleClick}
+                  onMemberClick={handleMemberClick}
+                />
+              </div>
+              <div className="flex-1 min-h-0">
+                <WorkloadOverview
+                  members={groupMembers}
+                  onMemberClick={handleMemberClick}
+                />
+              </div>
+            </div>
+
+            {/* 右侧：权限预览面板 (25%) */}
+            <div className="lg:col-span-3 flex flex-col min-h-0">
+              <PermissionPreviewPanel
+                selectedRole={selectedRole}
+                selectedGroup={selectedGroup}
+                onEdit={handleEditPermissions}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'team-members' && (
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-6">
+              <h3 className="text-text-primary text-lg font-semibold mb-4">Team Members</h3>
+              <button
+                className="flex items-center justify-center gap-2 h-9 px-3 bg-primary text-background-dark text-sm font-bold rounded-lg hover:bg-primary/90 transition-colors"
+                onClick={() => {
+                  setEditingMember(null);
+                  setIsMemberModalOpen(true);
+                }}
+              >
+                <span className="material-symbols-outlined text-lg">person_add</span>
+                <span>Add Member</span>
+              </button>
+            </div>
+            <div className="bg-card-dark rounded-lg border border-border-dark overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="text-text-secondary border-b border-border-dark">
+                      <th className="py-3 px-4 font-medium" scope="col">
+                        Name
+                      </th>
+                      <th className="py-3 px-4 font-medium" scope="col">
+                        Email
+                      </th>
+                      <th className="py-3 px-4 font-medium" scope="col">
+                        Role
+                      </th>
+                      <th className="py-3 px-4 font-medium text-right" scope="col">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {groupMembers.map((member) => {
+                      const role = selectedGroup?.roles.find((r) => r.id === member.roleId);
+                      return (
+                        <tr key={member.id} className="border-b border-border-dark">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3">
+                              {member.avatar ? (
+                                <img
+                                  className="h-8 w-8 rounded-full object-cover"
+                                  src={member.avatar}
+                                  alt={`Avatar of ${member.name}`}
+                                />
+                              ) : (
+                                <div className="h-8 w-8 rounded-full bg-white/10 flex items-center justify-center">
+                                  <span className="text-text-secondary text-xs font-bold">
+                                    {member.name.charAt(0)}
+                                  </span>
+                                </div>
+                              )}
+                              <span className="font-medium text-text-primary">{member.name}</span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-text-secondary">{member.email}</td>
+                          <td className="py-3 px-4 text-text-secondary">{role?.name || 'N/A'}</td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              className="font-medium text-red-400 hover:text-red-300"
+                              onClick={() => {
+                                setEditingMember(member);
+                                setIsMemberModalOpen(true);
+                              }}
+                            >
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'activity-log' && (
+          <div className="max-w-4xl mx-auto">
+            <h3 className="text-text-primary text-lg font-semibold mb-4">Activity Log</h3>
+            <div className="bg-card-dark rounded-lg border border-border-dark p-6">
+              <div className="text-center py-12">
+                <span className="material-symbols-outlined text-text-secondary text-4xl mb-2">
+                  history
+                </span>
+                <p className="text-text-secondary text-sm">Activity log coming soon</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Modals */}
+      <RoleConfigModal
+        role={editingRole}
+        isOpen={isRoleModalOpen}
+        onClose={() => {
+          setIsRoleModalOpen(false);
+          setEditingRole(null);
+        }}
+        onSave={handleSaveRole}
+      />
+
+      <MemberManagementModal
+        isOpen={isMemberModalOpen}
+        onClose={() => {
+          setIsMemberModalOpen(false);
+          setEditingMember(null);
+        }}
+        group={selectedGroup}
+        member={editingMember}
+        onAdd={handleAddMember}
+        onUpdate={handleUpdateMember}
+        onRemove={handleRemoveMember}
+      />
     </>
   );
 }
