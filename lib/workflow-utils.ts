@@ -386,10 +386,10 @@ export function createDefaultWeb3Workflow(): { nodes: WorkflowNode[]; edges: Edg
       type: 'straight', // 使用直线连接，更容易对齐
       animated: false,
       style: { stroke: '#00FF85', strokeWidth: 2 },
-      markerEnd: {
-        type: 'arrowclosed',
-        color: '#00FF85',
-      }, // 添加箭头标记（React Flow 会自动处理箭头）
+        markerEnd: {
+          type: 'arrowclosed' as any,
+          color: '#00FF85',
+        }, // 添加箭头标记（React Flow 会自动处理箭头）
     };
   });
 
