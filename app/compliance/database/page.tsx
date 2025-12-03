@@ -471,7 +471,7 @@ export default function DatabasePage() {
   const handleApplyToMain = (conditions: QueryCondition[]) => {
     // 应用查询条件到主视图
     setActiveQueryConditions(conditions);
-    setQueryBuilderModal(false);
+    setShowQueryBuilderModal(false);
     setQueryResultCount(undefined);
   };
 
