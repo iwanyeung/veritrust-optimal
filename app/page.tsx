@@ -1,12 +1,13 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Card } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
 import LightRays from '@/components/shared/LightRays';
 import StarBorder from '@/components/shared/StarBorder';
 
 export default function Home() {
+  const router = useRouter();
   const cards = [
     {
       id: 'onboarding',
@@ -81,19 +82,22 @@ export default function Home() {
                 <p className="text-sm text-text-secondary mb-4" style={{ width: '100%' }}>
                     {card.description}
                 </p>
-                  <Link href={card.href} className="block w-full">
-                    <StarBorder
-                      as="div"
-                      color="#ffffff"
-                      speed="5s"
-                      thickness={3}
+                  <StarBorder
+                    as="div"
+                    color="#ffffff"
+                    speed="5s"
+                    thickness={3}
+                    className="w-full"
+                  >
+                    <Button 
+                      variant="primary" 
+                      size="sm" 
                       className="w-full"
+                      onClick={() => router.push(card.href)}
                     >
-                      <Button variant="primary" size="sm" className="w-full">
-                        Enter
-                      </Button>
-                    </StarBorder>
-                  </Link>
+                      Enter
+                    </Button>
+                  </StarBorder>
               </Card>
               ))}
             </div>

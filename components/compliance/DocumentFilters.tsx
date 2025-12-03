@@ -22,7 +22,7 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
   const statuses: DocumentStatus[] = ['draft', 'in-review', 'approved', 'archived'];
 
   return (
-    <aside className="flex h-full w-72 flex-col border-r border-border-dark p-6 overflow-y-auto bg-background-dark">
+    <aside className="flex h-full w-full flex-col border-r border-border-dark p-6 overflow-y-auto bg-background-dark">
       <div className="mb-6">
         <h1 className="text-2xl font-bold leading-tight text-text-primary">Filters</h1>
         <p className="text-sm text-text-secondary">Refine your search</p>

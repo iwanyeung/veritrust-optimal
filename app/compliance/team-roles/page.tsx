@@ -484,9 +484,9 @@ export default function TeamRolesPage() {
       )}
 
       {/* Main Content - 混合布局 */}
-      <div className={`flex-1 p-8 ${activeTab === 'team-members' ? 'flex flex-col min-h-0' : ''}`}>
+      <div className={`flex-1 p-8 min-h-0 ${activeTab === 'team-members' ? 'flex flex-col' : activeTab === 'roles' ? 'flex flex-col' : ''}`}>
         {activeTab === 'roles' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-280px)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 min-h-0">
             {/* 左侧：权限组列表 (25%) */}
             <div className="lg:col-span-3 flex flex-col min-h-0">
               <PermissionGroupList

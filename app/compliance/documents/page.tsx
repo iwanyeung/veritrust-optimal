@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Document, DocumentCategory, DocumentFilters, DocumentStatus, DocumentType } from '@/lib/types/document';
 import { DocumentCard } from '@/components/compliance/DocumentCard';
 import { DocumentGrid } from '@/components/compliance/DocumentGrid';
@@ -1093,6 +1093,10 @@ export default function DocumentsPage() {
   });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(288); // 默认 w-72 = 288px
+  const [isResizing, setIsResizing] = useState(false);
+  const [startX, setStartX] = useState<number>(0);
+  const [startWidth, setStartWidth] = useState<number>(288);
 
   // 获取可用项目列表
   const availableProjects = useMemo(() => {
@@ -1238,6 +1242,54 @@ export default function DocumentsPage() {
     };
   }, [documents, activeTab]);
 
+  // 处理侧边栏拖拽调整宽度
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startXPos = e.clientX;
+    setStartX(startXPos);
+    setStartWidth(sidebarWidth);
+    setIsResizing(true);
+  }, [sidebarWidth]);
+
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!isResizing) return;
+      const diff = e.clientX - startX;
+      const newWidth = startWidth + diff;
+      // 限制最小宽度和最大宽度
+      const minWidth = 200;
+      const maxWidth = 600;
+      setSidebarWidth(Math.max(minWidth, Math.min(maxWidth, newWidth)));
+    },
+    [isResizing, startX, startWidth]
+  );
+
+  const handleMouseUp = useCallback(() => {
+    setIsResizing(false);
+  }, []);
+
+  useEffect(() => {
+    if (isResizing) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
+    } else {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [isResizing, handleMouseMove, handleMouseUp]);
+
   return (
     <div className="flex h-screen w-full flex-col bg-background-dark">
       {/* Header - 与 Applicants Management 保持一致 */}
@@ -1308,11 +1360,23 @@ export default function DocumentsPage() {
       {/* 主内容区 */}
       <main className="flex flex-1 overflow-hidden">
         {/* 左侧过滤器 */}
-        <FiltersComponent
-          filters={filters}
-          onFiltersChange={setFilters}
-          availableProjects={availableProjects}
-        />
+        <div className="relative flex-shrink-0" style={{ width: `${sidebarWidth}px` }}>
+          <FiltersComponent
+            filters={filters}
+            onFiltersChange={setFilters}
+            availableProjects={availableProjects}
+          />
+          {/* 拖拽手柄 */}
+          <div
+            onMouseDown={handleMouseDown}
+            className={`absolute right-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-primary/50 transition-colors ${
+              isResizing ? 'bg-primary' : 'bg-transparent'
+            }`}
+            style={{ zIndex: 10 }}
+          >
+            <div className="absolute inset-y-0 -right-1 w-3" />
+          </div>
+        </div>
 
         {/* 中间内容区 */}
         <section className="flex flex-1 flex-col overflow-hidden bg-background-dark">

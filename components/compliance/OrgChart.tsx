@@ -14,7 +14,7 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
   const [zoomLevel, setZoomLevel] = useState(0.8); // 默认缩放级别，0.8 = 80%，确保完整展示
   const [panX, setPanX] = useState(0); // 水平平移
-  const [panY, setPanY] = useState(40); // 垂直平移，初始向下偏移40px，避免被标题栏遮挡
+  const [panY, setPanY] = useState(80); // 垂直平移，初始向下偏移80px
   const [isDragging, setIsDragging] = useState(false);
   const [hasDragged, setHasDragged] = useState(false); // 标记是否真的拖拽了
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -40,7 +40,7 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
   const handleZoomReset = () => {
     setZoomLevel(0.8); // 重置到 80%，确保完整展示
     setPanX(0); // 重置平移
-    setPanY(40); // 重置到初始位置，向下偏移40px避免被标题栏遮挡
+    setPanY(80); // 重置到初始位置，向下偏移80px
   };
 
   // 鼠标拖拽处理
@@ -186,7 +186,7 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
             style={{ 
               minHeight: '900px',
               width: '100%',
-              top: '55%',
+              top: '45%',
               left: '50%',
               paddingTop: '60px',
               paddingBottom: '60px',

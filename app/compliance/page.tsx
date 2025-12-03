@@ -715,60 +715,60 @@ export default function ComplianceDashboardPage() {
             <p className="text-text-primary text-4xl font-bold leading-tight truncate mb-4">
               48 <span className="text-2xl font-medium">Active</span>
             </p>
-            <div className="relative px-3 pt-4" style={{ height: '140px' }}>
-              {/* 柱子容器 - 底部对齐 */}
-              <div className="flex items-end justify-center" style={{ height: '100px', gap: '16px' }}>
+            <div className="relative px-2 sm:px-3 pt-4 min-h-[140px]">
+              {/* 柱子容器 - 底部对齐，响应式布局 */}
+              <div className="flex items-end justify-center gap-2 sm:gap-3 md:gap-4" style={{ height: '100px' }}>
                 {/* KYB Team - 25% (12人) */}
-                <div className="flex justify-center" style={{ width: '80px', flexShrink: 0 }}>
-                  <div className="bg-primary/75 rounded-t-sm relative flex items-center justify-center" style={{ height: '80px', width: '60px' }}>
-                    <span className="text-text-primary text-sm font-bold">12</span>
+                <div className="flex justify-center flex-1 min-w-0">
+                  <div className="bg-primary/75 rounded-t-sm relative flex items-center justify-center w-full max-w-[60px] sm:max-w-[70px] md:max-w-[80px]" style={{ height: '80px', minWidth: '40px' }}>
+                    <span className="text-text-primary text-xs sm:text-sm font-bold">12</span>
                   </div>
                 </div>
                 
                 {/* KYC Team - 30% (14人) - 最高 */}
-                <div className="flex justify-center" style={{ width: '80px', flexShrink: 0 }}>
-                  <div className="bg-primary rounded-t-sm relative flex items-center justify-center" style={{ height: '96px', width: '60px' }}>
-                    <span className="text-text-primary text-sm font-bold">14</span>
+                <div className="flex justify-center flex-1 min-w-0">
+                  <div className="bg-primary rounded-t-sm relative flex items-center justify-center w-full max-w-[60px] sm:max-w-[70px] md:max-w-[80px]" style={{ height: '96px', minWidth: '40px' }}>
+                    <span className="text-text-primary text-xs sm:text-sm font-bold">14</span>
                   </div>
                 </div>
                 
                 {/* Internal Compliance Team - 20% (10人) */}
-                <div className="flex justify-center" style={{ width: '80px', flexShrink: 0 }}>
-                  <div className="bg-primary/60 rounded-t-sm relative flex items-center justify-center" style={{ height: '64px', width: '60px' }}>
-                    <span className="text-text-primary text-sm font-bold">10</span>
+                <div className="flex justify-center flex-1 min-w-0">
+                  <div className="bg-primary/60 rounded-t-sm relative flex items-center justify-center w-full max-w-[60px] sm:max-w-[70px] md:max-w-[80px]" style={{ height: '64px', minWidth: '40px' }}>
+                    <span className="text-text-primary text-xs sm:text-sm font-bold">10</span>
                   </div>
                 </div>
                 
                 {/* External Onboarding Team - 15% (7人) */}
-                <div className="flex justify-center" style={{ width: '80px', flexShrink: 0 }}>
-                  <div className="bg-primary/40 rounded-t-sm relative flex items-center justify-center" style={{ height: '48px', width: '60px' }}>
-                    <span className="text-text-primary text-sm font-bold">7</span>
+                <div className="flex justify-center flex-1 min-w-0">
+                  <div className="bg-primary/40 rounded-t-sm relative flex items-center justify-center w-full max-w-[60px] sm:max-w-[70px] md:max-w-[80px]" style={{ height: '48px', minWidth: '40px' }}>
+                    <span className="text-text-primary text-xs sm:text-sm font-bold">7</span>
                   </div>
                 </div>
                 
                 {/* Legal Team - 10% (5人) */}
-                <div className="flex justify-center" style={{ width: '80px', flexShrink: 0 }}>
-                  <div className="bg-primary/20 rounded-t-sm relative flex items-center justify-center" style={{ height: '32px', width: '60px' }}>
-                    <span className="text-text-primary text-sm font-bold">5</span>
+                <div className="flex justify-center flex-1 min-w-0">
+                  <div className="bg-primary/20 rounded-t-sm relative flex items-center justify-center w-full max-w-[60px] sm:max-w-[70px] md:max-w-[80px]" style={{ height: '32px', minWidth: '40px' }}>
+                    <span className="text-text-primary text-xs sm:text-sm font-bold">5</span>
                   </div>
                 </div>
               </div>
               
-              {/* 团队名称容器 - 顶部对齐，在柱子下方 */}
-              <div className="flex items-start justify-center mt-2" style={{ gap: '16px' }}>
-                <p className="text-text-secondary text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words" style={{ width: '80px', flexShrink: 0 }}>
+              {/* 团队名称容器 - 顶部对齐，在柱子下方，响应式布局 */}
+              <div className="flex items-start justify-center gap-2 sm:gap-3 md:gap-4 mt-2">
+                <p className="text-text-secondary text-[10px] sm:text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words flex-1 min-w-0">
                   KYB Team
                 </p>
-                <p className="text-text-secondary text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words" style={{ width: '80px', flexShrink: 0 }}>
+                <p className="text-text-secondary text-[10px] sm:text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words flex-1 min-w-0">
                   KYC Team
                 </p>
-                <p className="text-text-secondary text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words" style={{ width: '80px', flexShrink: 0 }}>
+                <p className="text-text-secondary text-[10px] sm:text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words flex-1 min-w-0">
                   Internal Compliance
                 </p>
-                <p className="text-text-secondary text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words" style={{ width: '80px', flexShrink: 0 }}>
+                <p className="text-text-secondary text-[10px] sm:text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words flex-1 min-w-0">
                   External Onboarding
                 </p>
-                <p className="text-text-secondary text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words" style={{ width: '80px', flexShrink: 0 }}>
+                <p className="text-text-secondary text-[10px] sm:text-[11px] font-bold leading-tight tracking-[0.015em] text-center break-words flex-1 min-w-0">
                   Legal Team
                 </p>
               </div>

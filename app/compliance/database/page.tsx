@@ -777,19 +777,9 @@ export default function DatabasePage() {
             <p className="text-text-secondary text-sm font-medium leading-normal"> </p>
           </Card>
           <Card className="p-6 flex flex-col gap-2">
-            <div className="flex items-start justify-between">
-              <p className="text-text-secondary text-sm font-medium leading-normal">
-                Last Global Sync
-              </p>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20 w-fit">
-                <span className="material-symbols-outlined text-green-500 text-base" style={{ fontSize: '16px' }}>
-                  check_circle
-                </span>
-                <span className="text-green-500 text-sm font-semibold leading-normal">
-                  All integrations healthy
-                </span>
-              </div>
-            </div>
+            <p className="text-text-secondary text-sm font-medium leading-normal">
+              Last Global Sync
+            </p>
             <p className="text-primary tracking-light text-3xl font-bold leading-tight">
               2 min ago
             </p>

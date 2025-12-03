@@ -81,27 +81,27 @@ export function DocumentCard({
       </div>
 
       {/* 预览区域 - 显示 AI OCR 提取的核心内容 */}
-      <div className="aspect-[4/3] w-full rounded-t-lg bg-container-dark p-4 flex items-center justify-center overflow-hidden relative">
+      <div className="aspect-[4/3] w-full rounded-t-lg bg-container-dark p-2 sm:p-3 md:p-4 flex items-center justify-center overflow-hidden relative">
         {/* 显示 AI OCR 提取的核心内容摘要 */}
         {ocrContentMap[document.id] ? (
-          <div className="w-full h-full flex flex-col justify-center p-3">
+          <div className="w-full h-full flex flex-col justify-center p-1.5 sm:p-2 md:p-3">
             {/* AI OCR 提取内容标签 */}
-            <div className="flex items-center gap-2 mb-3">
-              <span className="material-symbols-outlined text-primary text-sm">auto_awesome</span>
-              <span className="text-xs font-semibold text-primary">AI OCR Extracted</span>
+            <div className="flex items-center gap-1 sm:gap-2 mb-1.5 sm:mb-2 md:mb-3 flex-shrink-0">
+              <span className="material-symbols-outlined text-primary text-xs sm:text-sm">auto_awesome</span>
+              <span className="text-[10px] sm:text-xs font-semibold text-primary">AI OCR Extracted</span>
             </div>
             
             {/* 核心内容摘要 */}
-            <div className="space-y-2 flex-1 overflow-y-auto">
+            <div className="space-y-1 sm:space-y-1.5 md:space-y-2 flex-1 overflow-y-auto min-h-0">
               {ocrContentMap[document.id].items.map((item, index) => (
-                <div key={index} className="bg-primary/10 border border-primary/20 rounded-lg p-2.5">
-                  <p className="text-xs font-semibold text-primary mb-1.5">{item.label}</p>
+                <div key={index} className="bg-primary/10 border border-primary/20 rounded-lg p-1.5 sm:p-2 md:p-2.5">
+                  <p className="text-[10px] sm:text-xs font-semibold text-primary mb-1 sm:mb-1.5">{item.label}</p>
                   {Array.isArray(item.value) ? (
                     item.value.map((val, i) => (
-                      <p key={i} className="text-xs text-text-primary">{val}</p>
+                      <p key={i} className="text-[10px] sm:text-xs text-text-primary leading-tight">{val}</p>
                     ))
                   ) : (
-                    <p className="text-xs text-text-primary">{item.value}</p>
+                    <p className="text-[10px] sm:text-xs text-text-primary leading-tight">{item.value}</p>
                   )}
                 </div>
               ))}
