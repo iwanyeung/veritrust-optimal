@@ -29,11 +29,16 @@ export function CustomSelect({
   const [isOpen, setIsOpen] = useState(false);
   const selectRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [popupPosition, setPopupPosition] = useState({ 
+  const [popupPosition, setPopupPosition] = useState<{
+    top: number | undefined;
+    bottom: number | undefined;
+    left: number | undefined;
+    right: number | undefined;
+  }>({ 
     top: 0, 
-    bottom: undefined as number | undefined,
+    bottom: undefined,
     left: 0, 
-    right: undefined as number | undefined 
+    right: undefined
   });
 
   const selectedOption = options.find((opt) => opt.value === value);
