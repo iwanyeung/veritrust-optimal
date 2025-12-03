@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { StatusBadge } from '@/components/compliance/StatusBadge';
@@ -68,7 +68,7 @@ const actionMap: Record<'approve' | 'review' | 'reject', { label: string; color:
   reject: { label: 'Reject', color: 'text-red-500', bgColor: 'bg-red-500/20' },
 };
 
-export default function ReviewPage() {
+function ReviewPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [reviewData] = useState<ReviewData>(mockReviewData);
@@ -311,5 +311,17 @@ export default function ReviewPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function ReviewPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-text-secondary">Loading...</div>
+      </div>
+    }>
+      <ReviewPageContent />
+    </Suspense>
   );
 }
