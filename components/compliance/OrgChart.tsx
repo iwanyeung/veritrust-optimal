@@ -12,6 +12,12 @@ interface OrgChartProps {
 
 export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChartProps) {
   const [expandedRoles, setExpandedRoles] = useState<Set<string>>(new Set());
+  const [zoomLevel, setZoomLevel] = useState(0.8); // 默认缩放级别，0.8 = 80%，确保完整展示
+  const [panX, setPanX] = useState(0); // 水平平移
+  const [panY, setPanY] = useState(40); // 垂直平移，初始向下偏移40px，避免被标题栏遮挡
+  const [isDragging, setIsDragging] = useState(false);
+  const [hasDragged, setHasDragged] = useState(false); // 标记是否真的拖拽了
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
   const toggleRole = (roleId: string) => {
     const newExpanded = new Set(expandedRoles);
@@ -21,6 +27,62 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
       newExpanded.add(roleId);
     }
     setExpandedRoles(newExpanded);
+  };
+
+  const handleZoomIn = () => {
+    setZoomLevel((prev) => Math.min(prev + 0.1, 2)); // 最大 200%
+  };
+
+  const handleZoomOut = () => {
+    setZoomLevel((prev) => Math.max(prev - 0.1, 0.5)); // 最小 50%
+  };
+
+  const handleZoomReset = () => {
+    setZoomLevel(0.8); // 重置到 80%，确保完整展示
+    setPanX(0); // 重置平移
+    setPanY(40); // 重置到初始位置，向下偏移40px避免被标题栏遮挡
+  };
+
+  // 鼠标拖拽处理
+  const handleMouseDown = (e: React.MouseEvent) => {
+    // 只在画布区域（非按钮和卡片）上开始拖拽
+    if ((e.target as HTMLElement).closest('button, [role="button"], .role-card, .member-card')) {
+      return;
+    }
+    setIsDragging(true);
+    setHasDragged(false);
+    setDragStart({
+      x: e.clientX - panX,
+      y: e.clientY - panY,
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const deltaX = e.clientX - dragStart.x;
+    const deltaY = e.clientY - dragStart.y;
+    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+    
+    // 如果移动距离超过5px，认为是拖拽
+    if (distance > 5) {
+      setHasDragged(true);
+      setPanX(e.clientX - dragStart.x);
+      setPanY(e.clientY - dragStart.y);
+    }
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+    // 延迟重置，确保点击事件已经处理
+    setTimeout(() => {
+      setHasDragged(false);
+    }, 100);
+  };
+
+  // 防止拖拽时触发点击事件
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+    setHasDragged(false);
   };
 
   if (!selectedGroup) {
@@ -56,16 +118,84 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
 
   return (
     <div className="flex-1 flex flex-col bg-card-dark rounded-xl border border-border-dark overflow-hidden min-h-0">
-      <div className="px-4 py-3 border-b border-border-dark flex-shrink-0">
+      <div className="px-4 py-3 border-b border-border-dark flex-shrink-0 flex items-center justify-between">
         <h3 className="text-text-primary text-base font-bold leading-tight">Organizational Chart</h3>
+        {/* 右上角：新建角色按钮 - 固定在标题栏 */}
+        <button
+          className="flex items-center justify-center gap-1 rounded-lg h-8 px-2 bg-primary text-background-dark text-xs font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors"
+          onClick={() => {
+            // TODO: 打开新建角色对话框
+          }}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add_circle</span>
+          <span className="truncate">New Role</span>
+        </button>
       </div>
-      <div className="flex-1 p-4 relative overflow-auto min-h-0">
-        {/* 背景网格 */}
-        <div className="absolute inset-0 bg-[radial-gradient(#1E293B_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-        
-        <div className="relative h-full flex flex-col items-center justify-between py-12 min-h-[700px]">
-          {/* 连接线容器 */}
-          <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
+      <div 
+        className="flex-1 p-4 relative overflow-hidden flex flex-col min-h-0"
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseLeave}
+        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+      >
+        {/* 缩放控制按钮 */}
+        <div className="absolute top-2 left-2 flex flex-row gap-1 z-30 bg-card-dark border border-border-dark rounded-lg p-1 shadow-lg">
+          <button
+            className="flex items-center justify-center size-9 rounded-lg bg-background-dark hover:bg-white/10 transition-colors text-text-secondary hover:text-text-primary"
+            onClick={handleZoomIn}
+            title="Zoom In"
+          >
+            <span className="material-symbols-outlined text-lg">zoom_in</span>
+          </button>
+          <button
+            className="flex items-center justify-center size-9 rounded-lg bg-background-dark hover:bg-white/10 transition-colors text-text-secondary hover:text-text-primary"
+            onClick={handleZoomOut}
+            title="Zoom Out"
+          >
+            <span className="material-symbols-outlined text-lg">zoom_out</span>
+          </button>
+          <button
+            className="flex items-center justify-center size-9 rounded-lg bg-background-dark hover:bg-white/10 transition-colors text-text-secondary hover:text-text-primary"
+            onClick={handleZoomReset}
+            title="Reset Zoom"
+          >
+            <span className="material-symbols-outlined text-lg">fit_screen</span>
+          </button>
+        </div>
+
+        {/* 画布容器 - 无滚动条，通过拖拽查看 */}
+        <div className="absolute inset-0 overflow-hidden" style={{ cursor: isDragging ? 'grabbing' : 'grab' }}>
+          {/* 背景网格 - 足够大的尺寸以支持缩放和平移 */}
+          <div 
+            className="absolute pointer-events-none"
+            style={{
+              top: '-300%',
+              left: '-300%',
+              width: '700%',
+              height: '700%',
+              background: 'radial-gradient(#1E293B 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+              maskImage: 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%)'
+            }}
+          />
+          
+          {/* 画布内容 - 居中显示，支持拖拽和缩放 */}
+          <div 
+            className="absolute flex flex-col items-center justify-center origin-center transition-transform duration-200"
+            style={{ 
+              minHeight: '900px',
+              width: '100%',
+              top: '55%',
+              left: '50%',
+              paddingTop: '60px',
+              paddingBottom: '60px',
+              transform: `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${zoomLevel})`,
+              transformOrigin: 'center center'
+            }}
+          >
+            {/* 连接线容器 */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
             {/* 从权限组到最高层级角色的连接线 */}
             {rolesByLevel[maxLevel]?.map((role) => (
               <line
@@ -73,7 +203,7 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                 x1="50%"
                 y1="12%"
                 x2="50%"
-                y2="30%"
+                y2="22%"
                 stroke="rgba(0, 255, 133, 0.4)"
                 strokeWidth="2"
               />
@@ -92,12 +222,12 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                 return currentLevelRoles.map((currentRole) => {
                   const currentIndex = currentLevelRoles.indexOf(currentRole);
                   const currentX = 50 + ((currentIndex - (currentLevelRoles.length - 1) / 2) * 30);
-                  const currentY = 30 + (maxLevel - level) * 22;
+                  const currentY = 22 + (maxLevel - level) * 25;
 
                   return nextLevelRoles.map((nextRole) => {
                     const nextIndex = nextLevelRoles.indexOf(nextRole);
                     const nextX = 50 + ((nextIndex - (nextLevelRoles.length - 1) / 2) * 30);
-                    const nextY = 30 + (maxLevel - nextLevel) * 22;
+                    const nextY = 22 + (maxLevel - nextLevel) * 25;
 
                     return (
                       <line
@@ -122,33 +252,33 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
               if (!isExpanded || members.length === 0) return null;
 
               const roleLevel = role.level;
-              const roleY = 30 + (maxLevel - roleLevel) * 22;
+              const roleY = 22 + (maxLevel - roleLevel) * 25;
               const roleIndex = rolesByLevel[roleLevel]?.indexOf(role) || 0;
               const roleX = 50 + ((roleIndex - ((rolesByLevel[roleLevel]?.length || 1) - 1) / 2) * 30);
 
               return members.map((member, memberIndex) => {
-                // 向右展开，计算成员X位置（在角色卡片右侧）
-                const memberX = roleX + 15 + (memberIndex * 12); // 15% 是角色卡片宽度的一半，12% 是每个成员卡片的间距
+                // 向右展开，垂直布局，计算成员Y位置（在角色卡片右侧，垂直排列）
+                const memberX = roleX + 15; // 15% 是角色卡片宽度的一半
+                const memberY = roleY + (memberIndex * 8); // 每个成员卡片垂直间距 8%
                 return (
                   <line
                     key={`line-member-${member.id}`}
                     x1={`${roleX + 15}%`}
                     y1={`${roleY}%`}
                     x2={`${memberX}%`}
-                    y2={`${roleY}%`}
+                    y2={`${memberY}%`}
                     stroke="rgba(59, 130, 246, 0.3)"
                     strokeWidth="1"
                   />
                 );
               });
             })}
-          </svg>
+            </svg>
 
-          {/* 顶部：权限组 */}
-          <div className="absolute top-[2%] left-1/2 -translate-x-1/2 w-72 bg-background-dark border-2 border-primary/50 rounded-lg shadow-lg shadow-primary/10 p-4 z-10">
+            {/* 顶部：权限组 */}
+            <div className="absolute top-8 left-1/2 -translate-x-1/2 w-72 bg-background-dark border-2 border-primary/50 rounded-lg shadow-lg shadow-primary/10 p-4 z-10">
             <div className="flex justify-between items-center mb-3">
               <h4 className="font-bold text-base text-text-primary">{selectedGroup.name}</h4>
-              <span className="material-symbols-outlined text-sm text-text-secondary cursor-pointer">unfold_more</span>
             </div>
             <div className="flex -space-x-2">
               {(() => {
@@ -183,21 +313,22 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                 return null;
               })()}
             </div>
-          </div>
+            </div>
 
             {/* 按层级显示角色 */}
-          {Object.keys(rolesByLevel)
+            {Object.keys(rolesByLevel)
             .map(Number)
             .sort((a, b) => b - a)
             .map((level) => {
               const levelRoles = rolesByLevel[level];
-              const levelY = 30 + (maxLevel - level) * 22;
+              // 调整层级位置，从顶部开始，留出权限组空间
+              const levelY = 22 + (maxLevel - level) * 25;
 
               return (
                 <div
                   key={`level-${level}`}
                   className="absolute left-0 right-0 flex justify-center gap-6 z-10"
-                  style={{ top: `${levelY}%`, transform: 'translateY(-50%)' }}
+                  style={{ top: `${levelY}%`, transform: 'translateY(0)' }}
                 >
                   {levelRoles.map((role, roleIndex) => {
                     const isExpanded = expandedRoles.has(role.id);
@@ -208,12 +339,16 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                       <div key={role.id} className="relative flex items-center">
                         {/* 角色卡片 - 固定位置 */}
                         <div
-                          className={`w-52 bg-background-dark border rounded-lg p-3 z-10 transition-colors cursor-pointer flex-shrink-0 ${
+                          className={`w-52 bg-background-dark border rounded-lg p-3 z-10 transition-colors flex-shrink-0 role-card ${
                             isExpanded ? 'border-primary/50 shadow-lg shadow-primary/10' : 'border-white/20 hover:border-primary/50'
                           }`}
-                          onClick={() => {
-                            toggleRole(role.id);
-                            onRoleClick?.(role);
+                          style={{ cursor: 'pointer' }}
+                          onClick={(e) => {
+                            // 如果刚刚拖拽过，不触发点击
+                            if (!hasDragged) {
+                              toggleRole(role.id);
+                              onRoleClick?.(role);
+                            }
                           }}
                         >
                           <div className="flex justify-between items-center mb-2">
@@ -250,16 +385,19 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                           </div>
                         </div>
 
-                        {/* 展开的成员列表 - 绝对定位向右展开 */}
+                        {/* 展开的成员列表 - 绝对定位向右展开，垂直布局 */}
                         {isExpanded && members.length > 0 && (
-                          <div className="absolute left-full ml-3 flex flex-row gap-2 items-center z-20">
+                          <div className="absolute left-full ml-3 flex flex-col gap-2 z-20">
                             {members.map((member) => (
                               <div
                                 key={member.id}
-                                className="w-44 bg-background-dark border border-white/20 rounded-lg p-2 cursor-pointer hover:border-primary/50 transition-colors flex-shrink-0"
+                                className="w-44 bg-background-dark border border-white/20 rounded-lg p-2 hover:border-primary/50 transition-colors flex-shrink-0 member-card"
+                                style={{ cursor: 'pointer' }}
                                 onClick={(e) => {
-                                  e.stopPropagation();
-                                  onMemberClick?.(member);
+                                  if (!hasDragged) {
+                                    e.stopPropagation();
+                                    onMemberClick?.(member);
+                                  }
                                 }}
                               >
                                 <div className="flex items-center gap-2">
@@ -288,17 +426,7 @@ export function OrgChart({ selectedGroup, onRoleClick, onMemberClick }: OrgChart
                 </div>
               );
             })}
-
-          {/* 右上角：新建角色按钮 */}
-          <button
-            className="absolute top-2 right-2 flex items-center justify-center gap-1 rounded-lg h-8 px-2 bg-primary text-background-dark text-xs font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 transition-colors z-20"
-            onClick={() => {
-              // TODO: 打开新建角色对话框
-            }}
-          >
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add_circle</span>
-            <span className="truncate">New Role</span>
-          </button>
+          </div>
         </div>
       </div>
     </div>

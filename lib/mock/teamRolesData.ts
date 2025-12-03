@@ -129,7 +129,7 @@ const kybMembers: Member[] = [
     id: 'member_kyb_1',
     name: 'Alex Johnson',
     email: 'alex.johnson@veritrust.com',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBoyqgXKMI-xBlSVAwUjYdK7ldBcH-zcmAyhZgwVqGj2H9u9GBVLRHPl7sAmO1Og-sgSPlRMttR0o-O_IZ4hv82eQStw_46bz_RD95WP-yi03TpmgXEwHD2tkg9HNfwSMD9zVOHkDCRS_8v8kZB8e6ELhZnxmDnmSYeD86mpheaUFojR9pCfoRGCwM2MxmzM2u1s4j9uAlhbDvT9qAfdlSpF7slUAR9js_CoUDkflGYkuitwWOO0-2oFmmxbouGeKn0xMbVZYVTqdQ-',
+    avatar: 'https://i.pravatar.cc/150?img=12',
     roleId: 'kyb_head',
     groupId: 'group_kyb',
     workload: 85,
@@ -143,7 +143,7 @@ const kybMembers: Member[] = [
     id: 'member_kyb_2',
     name: 'Sarah Williams',
     email: 'sarah.williams@veritrust.com',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCdThuxJnm5EFxRqRlGhQ81fBmu9Yd67Kbu4MR3DOy8ni3-rQVwbGGpn5tudxJiCWyCaUT5yPpVjH9OI3MkjcjbXECDfFWwpFjdlITLqogQvdbRA-ZTtRxAkb2tP9gASeOlO0xlUz7SG2v4U4toJpwcOtiyRsoI6zSXMATDL3XOGjvQqDDfvhYIWpEsFhvE1zui5KwXeZwyiZtn7m49bFxF5dGzweq0AcF2sBUM573Eb1ynZZuWnynexMS7rjBM5cobpEs4X-cjYapQ',
+    avatar: 'https://i.pravatar.cc/150?img=5',
     roleId: 'kyb_senior',
     groupId: 'group_kyb',
     workload: 55,
@@ -157,7 +157,7 @@ const kybMembers: Member[] = [
     id: 'member_kyb_3',
     name: 'Michael Davis',
     email: 'michael.davis@veritrust.com',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA1nquActN9JKgo--_hMplxkcAUvSgumvx9mzU_gmNBSsOPYDlsKMCv24TKiVP-ir7yMiwgjBQnWOs4ss_0T-S4z-1Y8C8XLduv9DEhUNht5RXpYO61lzd9pW5-z3RqQ_wMO5a_3loH-7CpiFt3y5NUAWMJULHIvZdYjYoArQSZjNgXWahbIp2Pp5xIoowWU-RxQKU-ydtvwOuzM5FTezVYQ-fTz63K-fnpT1YihYvavTGkxy-eQ4MqhJBD0e1Vq9QnT-PVunmRChkn',
+    avatar: 'https://i.pravatar.cc/150?img=13',
     roleId: 'kyb_senior',
     groupId: 'group_kyb',
     workload: 95,
@@ -172,7 +172,7 @@ const kybMembers: Member[] = [
     id: 'member_kyb_4',
     name: 'James Anderson',
     email: 'james.anderson@veritrust.com',
-    avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB1aTt5UR-c8QVmDKY_X4EZF3q5lj4nonYKoYW3wvLasyl7FDy8vgiZt4TREiE_1EWWSrJ8qG99kDbDYPvnldc38kviSvhVpqSlzV08S8ZdGgdczyczf92NnF_1NjxY10_nt7FW_4gDgTuTHyIeRMWFlbTypnhNqYyw0b1IJj6SQafTGy-RkNKVH4sAeaezQ-isuuhgUac-t_OcNKui2Z0xAvHOT_DRMNDzN2ZLDLgVxaui94PS-TvyCV9agHRjArXphZfXA4DJKwrJ',
+    avatar: 'https://i.pravatar.cc/150?img=14',
     roleId: 'kyb_junior',
     groupId: 'group_kyb',
     workload: 25,
@@ -195,121 +195,490 @@ export const kybGroup: PermissionGroup = {
   createdAt: '2024-01-10T00:00:00Z',
 };
 
-// 其他权限组
+// Document Viewers 工作组角色
+const docViewerRole: Role = {
+  id: 'role_doc_viewer',
+  name: 'Document Viewer',
+  level: 1,
+  description: 'Read-only access to view and download compliance documents',
+  memberCount: 4,
+  permissions: [
+    getPermissionById('doc_view')!,
+    getPermissionById('rep_view')!,
+  ],
+  riskThresholds: { maxRiskLevel: 'low', maxAIScore: 0 },
+  canApprove: false,
+  canReview: false,
+  canFinalApprove: false,
+  createdAt: '2024-01-15T00:00:00Z',
+};
+
+// Document Viewers 组成员
+const docViewerMembers: Member[] = [
+  {
+    id: 'member_doc_1',
+    name: 'Emma Thompson',
+    email: 'emma.thompson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=1',
+    roleId: 'role_doc_viewer',
+    groupId: 'group_doc_viewers',
+    workload: 40,
+    assignedTasks: [
+      { id: 'task_doc_1', title: 'Review Q4 Compliance Documents', priority: 'medium', status: 'in_progress' },
+    ],
+    joinedAt: '2024-01-15T00:00:00Z',
+  },
+  {
+    id: 'member_doc_2',
+    name: 'Christopher Lee',
+    email: 'christopher.lee@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=15',
+    roleId: 'role_doc_viewer',
+    groupId: 'group_doc_viewers',
+    workload: 35,
+    assignedTasks: [],
+    joinedAt: '2024-01-20T00:00:00Z',
+  },
+  {
+    id: 'member_doc_3',
+    name: 'Rachel Green',
+    email: 'rachel.green@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=9',
+    roleId: 'role_doc_viewer',
+    groupId: 'group_doc_viewers',
+    workload: 50,
+    assignedTasks: [
+      { id: 'task_doc_2', title: 'Archive Old Documents', priority: 'low', status: 'pending' },
+    ],
+    joinedAt: '2024-02-01T00:00:00Z',
+  },
+  {
+    id: 'member_doc_4',
+    name: 'Daniel White',
+    email: 'daniel.white@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=16',
+    roleId: 'role_doc_viewer',
+    groupId: 'group_doc_viewers',
+    workload: 30,
+    assignedTasks: [],
+    joinedAt: '2024-02-10T00:00:00Z',
+  },
+];
+
+// Document Viewers 权限组
 const documentViewersGroup: PermissionGroup = {
   id: 'group_doc_viewers',
   name: 'Document Viewers',
   description: 'Can view and download compliance documents, but cannot edit or approve',
   icon: 'visibility',
-  memberCount: 12,
-  roles: [
-    {
-      id: 'role_doc_viewer',
-      name: 'Document Viewer',
-      level: 1,
-      description: 'Read-only access to documents',
-      memberCount: 12,
-      permissions: [getPermissionById('doc_view')!],
-      riskThresholds: { maxRiskLevel: 'low', maxAIScore: 0 },
-      canApprove: false,
-      canReview: false,
-      canFinalApprove: false,
-      createdAt: '2024-01-15T00:00:00Z',
-    },
-  ],
+  memberCount: docViewerMembers.length,
+  roles: [docViewerRole],
   status: 'active',
   createdAt: '2024-01-15T00:00:00Z',
 };
 
+// Approval Managers 工作组角色
+const approvalManagerRole: Role = {
+  id: 'role_approval_manager',
+  name: 'Approval Manager',
+  level: 2,
+  description: 'Can approve or reject documents and assign reviewers',
+  memberCount: 5,
+  permissions: [
+    getPermissionById('app_view')!,
+    getPermissionById('app_approve')!,
+    getPermissionById('doc_view')!,
+    getPermissionById('doc_verify')!,
+    getPermissionById('team_view')!,
+  ],
+  riskThresholds: { maxRiskLevel: 'medium', maxAIScore: 60 },
+  canApprove: true,
+  canReview: true,
+  canFinalApprove: false,
+  createdAt: '2024-01-15T00:00:00Z',
+};
+
+// Approval Managers 组成员
+const approvalManagerMembers: Member[] = [
+  {
+    id: 'member_approval_1',
+    name: 'Thomas Anderson',
+    email: 'thomas.anderson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=17',
+    roleId: 'role_approval_manager',
+    groupId: 'group_approval_managers',
+    workload: 70,
+    assignedTasks: [
+      { id: 'task_approval_1', title: 'Review Pending Approvals', priority: 'high', status: 'in_progress' },
+      { id: 'task_approval_2', title: 'Assign Reviewers for Q4 Applications', priority: 'medium', status: 'pending' },
+    ],
+    joinedAt: '2024-01-15T00:00:00Z',
+  },
+  {
+    id: 'member_approval_2',
+    name: 'Patricia Martinez',
+    email: 'patricia.martinez@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=10',
+    roleId: 'role_approval_manager',
+    groupId: 'group_approval_managers',
+    workload: 65,
+    assignedTasks: [
+      { id: 'task_approval_3', title: 'Approve Medium Risk Documents', priority: 'medium', status: 'in_progress' },
+    ],
+    joinedAt: '2024-01-20T00:00:00Z',
+  },
+  {
+    id: 'member_approval_3',
+    name: 'Kevin Johnson',
+    email: 'kevin.johnson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=18',
+    roleId: 'role_approval_manager',
+    groupId: 'group_approval_managers',
+    workload: 60,
+    assignedTasks: [],
+    joinedAt: '2024-02-01T00:00:00Z',
+  },
+  {
+    id: 'member_approval_4',
+    name: 'Amanda Lewis',
+    email: 'amanda.lewis@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=47',
+    roleId: 'role_approval_manager',
+    groupId: 'group_approval_managers',
+    workload: 55,
+    assignedTasks: [
+      { id: 'task_approval_4', title: 'Review Document Verification Requests', priority: 'low', status: 'pending' },
+    ],
+    joinedAt: '2024-02-10T00:00:00Z',
+  },
+  {
+    id: 'member_approval_5',
+    name: 'Brian Walker',
+    email: 'brian.walker@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=33',
+    roleId: 'role_approval_manager',
+    groupId: 'group_approval_managers',
+    workload: 50,
+    assignedTasks: [],
+    joinedAt: '2024-02-15T00:00:00Z',
+  },
+];
+
+// Approval Managers 权限组
 const approvalManagersGroup: PermissionGroup = {
   id: 'group_approval_managers',
   name: 'Approval Managers',
   description: 'Can approve or reject documents and assign reviewers',
   icon: 'approval_delegation',
-  memberCount: 5,
-  roles: [
-    {
-      id: 'role_approval_manager',
-      name: 'Approval Manager',
-      level: 2,
-      description: 'Approval management',
-      memberCount: 5,
-      permissions: [
-        getPermissionById('app_view')!,
-        getPermissionById('app_approve')!,
-        getPermissionById('doc_view')!,
-        getPermissionById('doc_verify')!,
-        getPermissionById('team_view')!,
-      ],
-      riskThresholds: { maxRiskLevel: 'medium', maxAIScore: 60 },
-      canApprove: true,
-      canReview: true,
-      canFinalApprove: false,
-      createdAt: '2024-01-15T00:00:00Z',
-    },
-  ],
+  memberCount: approvalManagerMembers.length,
+  roles: [approvalManagerRole],
   status: 'active',
   createdAt: '2024-01-15T00:00:00Z',
 };
 
+// Workflow Creators 工作组角色
+const workflowCreatorRole: Role = {
+  id: 'role_workflow_creator',
+  name: 'Workflow Creator',
+  level: 2,
+  description: 'Can create and configure new compliance workflows and templates',
+  memberCount: 4,
+  permissions: [
+    getPermissionById('wf_view')!,
+    getPermissionById('wf_create')!,
+    getPermissionById('wf_edit')!,
+    getPermissionById('doc_view')!,
+  ],
+  riskThresholds: { maxRiskLevel: 'low', maxAIScore: 0 },
+  canApprove: false,
+  canReview: false,
+  canFinalApprove: false,
+  createdAt: '2024-01-15T00:00:00Z',
+};
+
+// Workflow Creators 组成员
+const workflowCreatorMembers: Member[] = [
+  {
+    id: 'member_workflow_1',
+    name: 'Jessica Adams',
+    email: 'jessica.adams@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=11',
+    roleId: 'role_workflow_creator',
+    groupId: 'group_workflow_creators',
+    workload: 75,
+    assignedTasks: [
+      { id: 'task_workflow_1', title: 'Design New Compliance Workflow', priority: 'high', status: 'in_progress' },
+      { id: 'task_workflow_2', title: 'Update Workflow Templates', priority: 'medium', status: 'pending' },
+    ],
+    joinedAt: '2024-01-15T00:00:00Z',
+  },
+  {
+    id: 'member_workflow_2',
+    name: 'Steven Roberts',
+    email: 'steven.roberts@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=19',
+    roleId: 'role_workflow_creator',
+    groupId: 'group_workflow_creators',
+    workload: 70,
+    assignedTasks: [
+      { id: 'task_workflow_3', title: 'Configure Automated Workflow Rules', priority: 'high', status: 'in_progress' },
+    ],
+    joinedAt: '2024-01-20T00:00:00Z',
+  },
+  {
+    id: 'member_workflow_3',
+    name: 'Nicole Young',
+    email: 'nicole.young@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=20',
+    roleId: 'role_workflow_creator',
+    groupId: 'group_workflow_creators',
+    workload: 65,
+    assignedTasks: [],
+    joinedAt: '2024-02-01T00:00:00Z',
+  },
+  {
+    id: 'member_workflow_4',
+    name: 'Mark Thompson',
+    email: 'mark.thompson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=21',
+    roleId: 'role_workflow_creator',
+    groupId: 'group_workflow_creators',
+    workload: 60,
+    assignedTasks: [
+      { id: 'task_workflow_4', title: 'Create Workflow Documentation', priority: 'low', status: 'pending' },
+    ],
+    joinedAt: '2024-02-10T00:00:00Z',
+  },
+];
+
+// Workflow Creators 权限组
 const workflowCreatorsGroup: PermissionGroup = {
   id: 'group_workflow_creators',
   name: 'Workflow Creators',
   description: 'Can create and configure new compliance workflows and templates',
   icon: 'hub',
-  memberCount: 8,
-  roles: [
-    {
-      id: 'role_workflow_creator',
-      name: 'Workflow Creator',
-      level: 2,
-      description: 'Workflow creator',
-      memberCount: 8,
-      permissions: [
-        getPermissionById('wf_view')!,
-        getPermissionById('wf_create')!,
-        getPermissionById('wf_edit')!,
-        getPermissionById('doc_view')!,
-      ],
-      riskThresholds: { maxRiskLevel: 'low', maxAIScore: 0 },
-      canApprove: false,
-      canReview: false,
-      canFinalApprove: false,
-      createdAt: '2024-01-15T00:00:00Z',
-    },
-  ],
+  memberCount: workflowCreatorMembers.length,
+  roles: [workflowCreatorRole],
   status: 'active',
   createdAt: '2024-01-15T00:00:00Z',
 };
 
+// System Administrators 工作组角色
+const systemAdminRole: Role = {
+  id: 'role_system_admin',
+  name: 'System Administrator',
+  level: 3,
+  description: 'Full access to all system settings, user management, and configurations',
+  memberCount: 2,
+  permissions: allPermissions, // 所有权限
+  riskThresholds: { maxRiskLevel: 'all', maxAIScore: null },
+  canApprove: true,
+  canReview: true,
+  canFinalApprove: true,
+  createdAt: '2024-01-10T00:00:00Z',
+};
+
+// System Administrators 组成员
+const systemAdminMembers: Member[] = [
+  {
+    id: 'member_admin_1',
+    name: 'Robert Smith',
+    email: 'robert.smith@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=26',
+    roleId: 'role_system_admin',
+    groupId: 'group_system_admins',
+    workload: 80,
+    assignedTasks: [
+      { id: 'task_admin_1', title: 'System Security Audit', priority: 'high', status: 'in_progress' },
+      { id: 'task_admin_2', title: 'Update System Configuration', priority: 'high', status: 'pending' },
+      { id: 'task_admin_3', title: 'Review User Access Permissions', priority: 'medium', status: 'pending' },
+    ],
+    joinedAt: '2024-01-10T00:00:00Z',
+  },
+  {
+    id: 'member_admin_2',
+    name: 'Jennifer Taylor',
+    email: 'jennifer.taylor@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=27',
+    roleId: 'role_system_admin',
+    groupId: 'group_system_admins',
+    workload: 75,
+    assignedTasks: [
+      { id: 'task_admin_4', title: 'Manage User Accounts', priority: 'high', status: 'in_progress' },
+      { id: 'task_admin_5', title: 'Backup System Data', priority: 'medium', status: 'pending' },
+    ],
+    joinedAt: '2024-01-10T00:00:00Z',
+  },
+];
+
+// System Administrators 权限组
 const systemAdminsGroup: PermissionGroup = {
   id: 'group_system_admins',
   name: 'System Administrators',
   description: 'Full access to all system settings, user management, and configurations',
   icon: 'admin_panel_settings',
-  memberCount: 2,
-  roles: [
-    {
-      id: 'role_system_admin',
-      name: 'System Administrator',
-      level: 3,
-      description: 'System administrator',
-      memberCount: 2,
-      permissions: allPermissions, // 所有权限
-      riskThresholds: { maxRiskLevel: 'all', maxAIScore: null },
-      canApprove: true,
-      canReview: true,
-      canFinalApprove: true,
-      createdAt: '2024-01-10T00:00:00Z',
-    },
-  ],
+  memberCount: systemAdminMembers.length,
+  roles: [systemAdminRole],
   status: 'active',
   createdAt: '2024-01-10T00:00:00Z',
+};
+
+// External Onboarding 工作组角色
+const externalJuniorRole: Role = {
+  id: 'external_junior',
+  name: 'Junior Onboarding Specialist',
+  level: 1,
+  description: 'Junior specialist responsible for initial external account opening review',
+  memberCount: 2,
+  permissions: [
+    getPermissionById('app_view')!,
+    getPermissionById('app_review')!,
+    getPermissionById('doc_view')!,
+  ],
+  riskThresholds: {
+    maxRiskLevel: 'low',
+    maxAIScore: 15,
+  },
+  canApprove: true,
+  canReview: true,
+  canFinalApprove: false,
+  createdAt: '2024-02-01T00:00:00Z',
+};
+
+const externalSeniorRole: Role = {
+  id: 'external_senior',
+  name: 'Senior Onboarding Specialist',
+  level: 2,
+  description: 'Senior specialist responsible for secondary review and medium-risk external accounts',
+  memberCount: 2,
+  permissions: [
+    getPermissionById('app_view')!,
+    getPermissionById('app_review')!,
+    getPermissionById('app_approve')!,
+    getPermissionById('app_edit')!,
+    getPermissionById('doc_view')!,
+    getPermissionById('doc_verify')!,
+  ],
+  riskThresholds: {
+    maxRiskLevel: 'medium',
+    maxAIScore: 65,
+  },
+  canApprove: true,
+  canReview: true,
+  canFinalApprove: false,
+  createdAt: '2024-02-01T00:00:00Z',
+};
+
+const externalHeadRole: Role = {
+  id: 'external_head',
+  name: 'Head of External Onboarding',
+  level: 3,
+  description: 'Head responsible for final review and all high-risk external account openings',
+  memberCount: 1,
+  permissions: [
+    getPermissionById('app_view')!,
+    getPermissionById('app_review')!,
+    getPermissionById('app_approve')!,
+    getPermissionById('app_create')!,
+    getPermissionById('app_edit')!,
+    getPermissionById('doc_view')!,
+    getPermissionById('doc_verify')!,
+    getPermissionById('rep_view')!,
+    getPermissionById('rep_export')!,
+    getPermissionById('team_view')!,
+  ],
+  riskThresholds: {
+    maxRiskLevel: 'all',
+    maxAIScore: null, // Unlimited
+  },
+  canApprove: true,
+  canReview: true,
+  canFinalApprove: true,
+  createdAt: '2024-02-01T00:00:00Z',
+};
+
+// External Onboarding 组成员
+const externalMembers: Member[] = [
+  {
+    id: 'member_external_1',
+    name: 'Emily Thompson',
+    email: 'emily.thompson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=2',
+    roleId: 'external_head',
+    groupId: 'group_external',
+    workload: 75,
+    assignedTasks: [
+      { id: 'task_ext_1', title: 'Review High-Risk External Accounts', priority: 'high', status: 'in_progress' },
+      { id: 'task_ext_2', title: 'Approve Q4 External Onboarding', priority: 'medium', status: 'pending' },
+    ],
+    joinedAt: '2024-02-01T00:00:00Z',
+  },
+  {
+    id: 'member_external_2',
+    name: 'David Martinez',
+    email: 'david.martinez@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=22',
+    roleId: 'external_senior',
+    groupId: 'group_external',
+    workload: 60,
+    assignedTasks: [
+      { id: 'task_ext_3', title: 'Review Medium Risk External Applications', priority: 'medium', status: 'in_progress' },
+    ],
+    joinedAt: '2024-02-10T00:00:00Z',
+  },
+  {
+    id: 'member_external_3',
+    name: 'Lisa Chen',
+    email: 'lisa.chen@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=23',
+    roleId: 'external_senior',
+    groupId: 'group_external',
+    workload: 45,
+    assignedTasks: [],
+    joinedAt: '2024-02-15T00:00:00Z',
+  },
+  {
+    id: 'member_external_4',
+    name: 'Robert Wilson',
+    email: 'robert.wilson@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=24',
+    roleId: 'external_junior',
+    groupId: 'group_external',
+    workload: 35,
+    assignedTasks: [
+      { id: 'task_ext_4', title: 'Initial Review of Low Risk External Accounts', priority: 'low', status: 'pending' },
+    ],
+    joinedAt: '2024-03-01T00:00:00Z',
+  },
+  {
+    id: 'member_external_5',
+    name: 'Jennifer Brown',
+    email: 'jennifer.brown@veritrust.com',
+    avatar: 'https://i.pravatar.cc/150?img=25',
+    roleId: 'external_junior',
+    groupId: 'group_external',
+    workload: 30,
+    assignedTasks: [],
+    joinedAt: '2024-03-05T00:00:00Z',
+  },
+];
+
+// External Onboarding 权限组
+export const externalOnboardingGroup: PermissionGroup = {
+  id: 'group_external',
+  name: 'External Onboarding',
+  description: 'Work group responsible for external account opening, including three levels: Junior Onboarding Specialist, Senior Onboarding Specialist, and Head of External Onboarding',
+  icon: 'account_circle',
+  memberCount: externalMembers.length,
+  roles: [externalJuniorRole, externalSeniorRole, externalHeadRole],
+  status: 'active',
+  createdAt: '2024-02-01T00:00:00Z',
 };
 
 // 所有权限组
 export const allPermissionGroups: PermissionGroup[] = [
   kybGroup,
+  externalOnboardingGroup,
   documentViewersGroup,
   approvalManagersGroup,
   workflowCreatorsGroup,
@@ -319,7 +688,11 @@ export const allPermissionGroups: PermissionGroup[] = [
 // 所有成员（包含所有组的成员）
 export const allMembers: Member[] = [
   ...kybMembers,
-  // 可以添加其他组的成员
+  ...externalMembers,
+  ...docViewerMembers,
+  ...approvalManagerMembers,
+  ...workflowCreatorMembers,
+  ...systemAdminMembers,
 ];
 
 // 权限冲突示例

@@ -2,6 +2,7 @@
 
 import { DocumentFilters as Filters, DocumentType, DocumentStatus, DocumentCategory } from '@/lib/types/document';
 import { useState } from 'react';
+import { DatePicker } from './DatePicker';
 
 interface DocumentFiltersProps {
   filters: Filters;
@@ -21,21 +22,21 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
   const statuses: DocumentStatus[] = ['draft', 'in-review', 'approved', 'archived'];
 
   return (
-    <aside className="flex h-full w-72 flex-col border-r border-[#1E293B] p-6 overflow-y-auto bg-background-dark">
+    <aside className="flex h-full w-72 flex-col border-r border-border-dark p-6 overflow-y-auto bg-background-dark">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold leading-tight text-white">Filters</h1>
-        <p className="text-sm text-[#94A3B8]">Refine your search</p>
+        <h1 className="text-2xl font-bold leading-tight text-text-primary">Filters</h1>
+        <p className="text-sm text-text-secondary">Refine your search</p>
       </div>
 
       {/* 搜索框 */}
       <div className="mb-6">
         <label className="flex h-12 w-full flex-col">
-          <div className="flex h-full w-full flex-1 items-stretch rounded-lg border border-[#334155] focus-within:border-primary transition-colors">
-            <div className="flex items-center justify-center rounded-l-lg bg-[#1E293B] pl-4 text-[#94A3B8]">
+          <div className="flex h-full w-full flex-1 items-stretch rounded-lg border border-border-dark focus-within:ring-2 focus-within:ring-primary/50 focus-within:outline-none transition-colors">
+            <div className="flex items-center justify-center rounded-l-lg bg-card-dark pl-4 text-text-secondary">
               <span className="material-symbols-outlined text-xl">search</span>
             </div>
             <input
-              className="form-input h-full w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg border-0 bg-[#1E293B] px-4 text-sm font-normal leading-normal text-white placeholder:text-[#94A3B8] focus:outline-0 focus:ring-0"
+              className="form-input h-full w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg border-0 bg-card-dark px-4 text-sm font-normal leading-normal text-text-primary placeholder:text-text-secondary focus:outline-0 focus:ring-0"
               placeholder="Search documents..."
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
@@ -47,7 +48,7 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
       <div className="flex flex-col gap-6 overflow-y-auto">
         {/* 文档类型 */}
         <div>
-          <h3 className="mb-3 text-sm font-semibold text-white">Document Type</h3>
+          <h3 className="mb-3 text-sm font-semibold text-text-primary">Document Type</h3>
           <div className="flex flex-col gap-2">
             {documentTypes.map((type) => (
               <label key={type} className="flex items-center gap-3">
@@ -60,9 +61,9 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
                       type: e.target.checked ? type : undefined,
                     });
                   }}
-                  className="h-4 w-4 rounded border-[#334155] bg-[#1E293B] text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border-border-dark bg-card-dark text-primary focus:ring-primary"
                 />
-                <span className="text-sm text-[#E2E8F0] capitalize">{type}</span>
+                <span className="text-sm text-text-primary capitalize">{type}</span>
               </label>
             ))}
           </div>
@@ -70,7 +71,7 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
 
         {/* 状态 */}
         <div>
-          <h3 className="mb-3 text-sm font-semibold text-white">Status</h3>
+          <h3 className="mb-3 text-sm font-semibold text-text-primary">Status</h3>
           <div className="flex flex-wrap gap-2">
             {statuses.map((status) => {
               const isActive = filters.status === status;
@@ -88,7 +89,7 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
                     ${
                       isActive
                         ? 'bg-primary/20 text-primary'
-                        : 'bg-[#334155] text-white hover:bg-primary/10'
+                        : 'bg-card-dark border border-border-dark text-text-primary hover:bg-primary/10'
                     }
                   `}
                 >
@@ -102,7 +103,7 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
         {/* 项目 */}
         {availableProjects.length > 0 && (
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Project</h3>
+            <h3 className="mb-3 text-sm font-semibold text-text-primary">Project</h3>
             <div className="flex flex-col gap-2">
               {availableProjects.map((project) => (
                 <label key={project} className="flex items-center gap-3">
@@ -115,9 +116,9 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
                         project: e.target.checked ? project : undefined,
                       });
                     }}
-                    className="h-4 w-4 rounded border-[#334155] bg-[#1E293B] text-primary focus:ring-primary"
+                    className="h-4 w-4 rounded border-border-dark bg-card-dark text-primary focus:ring-primary"
                   />
-                  <span className="text-sm text-[#E2E8F0]">{project}</span>
+                  <span className="text-sm text-text-primary">{project}</span>
                 </label>
               ))}
             </div>
@@ -126,22 +127,21 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
 
         {/* 日期范围 */}
         <div>
-          <h3 className="mb-3 text-sm font-semibold text-white">Date Range</h3>
-          <input
-            className="form-input h-10 w-full rounded-lg border border-[#334155] bg-[#1E293B] text-sm text-white focus:border-primary focus:ring-0"
-            type="date"
+          <h3 className="mb-3 text-sm font-semibold text-text-primary">Date Range</h3>
+          <DatePicker
             value={filters.dateRange?.start || ''}
-            onChange={(e) => {
+            onChange={(value) => {
               onFiltersChange({
                 ...filters,
-                dateRange: e.target.value
+                dateRange: value
                   ? {
-                      start: e.target.value,
+                      start: value,
                       end: filters.dateRange?.end || '',
                     }
                   : undefined,
               });
             }}
+            placeholder="Select start date"
           />
         </div>
       </div>

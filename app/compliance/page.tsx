@@ -290,16 +290,18 @@ function RiskDistributionChart() {
     <div className="space-y-4">
       <div className="flex items-center justify-center flex-1 my-4">
         <svg 
-          className="w-48 h-48 md:w-52 md:h-52 -rotate-90" 
+          className="w-48 h-48 md:w-52 md:h-52 -rotate-90 focus:outline-none focus-visible:outline-none" 
           viewBox="0 0 36 36"
           style={{ 
             outline: 'none',
             border: 'none',
             boxShadow: 'none',
+            overflow: 'visible',
           }}
+          tabIndex={-1}
         >
           {segments.map((segment) => (
-            <g key={segment.id}>
+            <g key={segment.id} style={{ outline: 'none' }}>
               {/* 发光效果层 */}
               <path
                 className={`stroke-current ${segment.color} transition-opacity duration-300 ${
@@ -313,6 +315,7 @@ function RiskDistributionChart() {
                 pointerEvents="none"
                 style={{
                   filter: hoveredRisk === segment.id ? 'blur(4px)' : 'none',
+                  outline: 'none',
                 }}
               />
               {/* 主扇区 */}
@@ -325,12 +328,15 @@ function RiskDistributionChart() {
                 strokeWidth={hoveredRisk === segment.id ? "4" : "3"}
                 onMouseEnter={() => setHoveredRisk(segment.id)}
                 onMouseLeave={() => setHoveredRisk(null)}
+                onClick={() => toggleRisk(segment.id)}
                 style={{
                   filter: hoveredRisk === segment.id 
-                    ? 'drop-shadow(0 0 8px currentColor)' 
+                    ? 'drop-shadow(0 0 4px currentColor)' 
                     : 'none',
                   transition: 'stroke-width 0.3s ease, filter 0.3s ease',
+                  outline: 'none',
                 }}
+                tabIndex={-1}
               />
             </g>
           ))}

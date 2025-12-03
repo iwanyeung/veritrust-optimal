@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { Menu, Transition } from '@headlessui/react';
 import { PermissionGroup } from '@/lib/types/team-roles';
 
 interface PermissionGroupListProps {
@@ -8,6 +9,10 @@ interface PermissionGroupListProps {
   selectedGroupId: string | null;
   onSelectGroup: (group: PermissionGroup) => void;
   onCreateGroup?: () => void;
+  onEditGroup?: (group: PermissionGroup) => void;
+  onDeleteGroup?: (group: PermissionGroup) => void;
+  onDuplicateGroup?: (group: PermissionGroup) => void;
+  onToggleGroupStatus?: (group: PermissionGroup) => void;
 }
 
 export function PermissionGroupList({
@@ -15,6 +20,10 @@ export function PermissionGroupList({
   selectedGroupId,
   onSelectGroup,
   onCreateGroup,
+  onEditGroup,
+  onDeleteGroup,
+  onDuplicateGroup,
+  onToggleGroupStatus,
 }: PermissionGroupListProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -86,15 +95,106 @@ export function PermissionGroupList({
                     <p className="text-text-secondary text-sm">{group.memberCount} members</p>
                   </div>
                 </div>
-                <button
-                  className="text-text-secondary hover:text-text-primary flex-shrink-0"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    // TODO: 打开更多选项菜单
-                  }}
-                >
-                  <span className="material-symbols-outlined">more_vert</span>
-                </button>
+                <Menu as="div" className="relative flex-shrink-0">
+                  <Menu.Button
+                    className="text-text-secondary hover:text-text-primary flex-shrink-0 transition-colors"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                    }}
+                  >
+                    <span className="material-symbols-outlined">more_vert</span>
+                  </Menu.Button>
+                  <Transition
+                    enter="transition ease-out duration-100"
+                    enterFrom="transform opacity-0 scale-95"
+                    enterTo="transform opacity-100 scale-100"
+                    leave="transition ease-in duration-75"
+                    leaveFrom="transform opacity-100 scale-100"
+                    leaveTo="transform opacity-0 scale-95"
+                  >
+                    <Menu.Items className="absolute right-0 mt-2 w-48 origin-top-right bg-card-dark border border-border-dark rounded-lg shadow-lg z-50 focus:outline-none">
+                          <div className="py-1">
+                            {onEditGroup && (
+                              <Menu.Item>
+                                {({ active }) => (
+                                  <button
+                                    className={`${
+                                      active ? 'bg-white/10 text-text-primary' : 'text-text-secondary'
+                                    } flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onEditGroup(group);
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined text-lg">edit</span>
+                                    <span>Edit Group</span>
+                                  </button>
+                                )}
+                              </Menu.Item>
+                            )}
+                            {onDuplicateGroup && (
+                              <Menu.Item>
+                                {({ active }) => (
+                                  <button
+                                    className={`${
+                                      active ? 'bg-white/10 text-text-primary' : 'text-text-secondary'
+                                    } flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onDuplicateGroup(group);
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined text-lg">content_copy</span>
+                                    <span>Duplicate</span>
+                                  </button>
+                                )}
+                              </Menu.Item>
+                            )}
+                            {onToggleGroupStatus && (
+                              <Menu.Item>
+                                {({ active }) => (
+                                  <button
+                                    className={`${
+                                      active ? 'bg-white/10 text-text-primary' : 'text-text-secondary'
+                                    } flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors`}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onToggleGroupStatus(group);
+                                    }}
+                                  >
+                                    <span className="material-symbols-outlined text-lg">
+                                      {group.status === 'active' ? 'toggle_on' : 'toggle_off'}
+                                    </span>
+                                    <span>{group.status === 'active' ? 'Deactivate' : 'Activate'}</span>
+                                  </button>
+                                )}
+                              </Menu.Item>
+                            )}
+                            {onDeleteGroup && (
+                              <>
+                                <div className="border-t border-border-dark my-1" />
+                                <Menu.Item>
+                                  {({ active }) => (
+                                    <button
+                                      className={`${
+                                        active ? 'bg-red-500/20 text-red-400' : 'text-red-400/80'
+                                      } flex items-center gap-2 w-full px-4 py-2 text-sm transition-colors`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onDeleteGroup(group);
+                                      }}
+                                    >
+                                      <span className="material-symbols-outlined text-lg">delete</span>
+                                      <span>Delete Group</span>
+                                    </button>
+                                  )}
+                                </Menu.Item>
+                              </>
+                            )}
+                          </div>
+                        </Menu.Items>
+                      </Transition>
+                </Menu>
               </div>
               <p className="text-text-secondary text-sm mt-3 line-clamp-2">{group.description}</p>
             </div>

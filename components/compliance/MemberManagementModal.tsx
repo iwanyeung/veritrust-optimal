@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Member, Role, PermissionGroup } from '@/lib/types/team-roles';
+import { CustomSelect, SelectOption } from './CustomSelect';
+import { allPermissionGroups } from '@/lib/mock/teamRolesData';
 
 interface MemberManagementModalProps {
   isOpen: boolean;
@@ -25,29 +27,55 @@ export function MemberManagementModal({
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    groupId: '',
     roleId: '',
   });
+
+  // 获取当前选中的工作组
+  const selectedGroup = useMemo(() => {
+    return allPermissionGroups.find((g) => g.id === formData.groupId) || group;
+  }, [formData.groupId, group]);
+
+  // 获取当前工作组可用的角色
+  const availableRoles = useMemo(() => {
+    return selectedGroup?.roles || [];
+  }, [selectedGroup]);
 
   useEffect(() => {
     if (member) {
       setFormData({
         name: member.name,
         email: member.email,
+        groupId: member.groupId,
         roleId: member.roleId,
       });
     } else {
       setFormData({
         name: '',
         email: '',
+        groupId: group?.id || '',
         roleId: group?.roles[0]?.id || '',
       });
     }
   }, [member, group, isOpen]);
 
-  if (!isOpen || !group) return null;
+  // 当工作组改变时，重置角色选择
+  useEffect(() => {
+    if (formData.groupId && !member) {
+      const newGroup = allPermissionGroups.find((g) => g.id === formData.groupId);
+      if (newGroup && newGroup.roles.length > 0) {
+        setFormData((prev) => ({
+          ...prev,
+          roleId: newGroup.roles[0].id,
+        }));
+      }
+    }
+  }, [formData.groupId, member]);
+
+  if (!isOpen) return null;
 
   const handleSave = () => {
-    if (!formData.name || !formData.email || !formData.roleId) {
+    if (!formData.name || !formData.email || !formData.groupId || !formData.roleId) {
       alert('Please fill in all required fields');
       return;
     }
@@ -57,14 +85,15 @@ export function MemberManagementModal({
         ...member,
         name: formData.name,
         email: formData.email,
+        groupId: formData.groupId,
         roleId: formData.roleId,
       });
     } else {
       onAdd({
         name: formData.name,
         email: formData.email,
+        groupId: formData.groupId,
         roleId: formData.roleId,
-        groupId: group.id,
         workload: 0,
         assignedTasks: [],
       });
@@ -114,7 +143,7 @@ export function MemberManagementModal({
                 </label>
                 <input
                   type="text"
-                  className="w-full px-4 py-2 rounded-lg bg-background-dark border border-border-dark text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-colors"
                   style={{ width: '100%', minWidth: '0', boxSizing: 'border-box' }}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -128,7 +157,7 @@ export function MemberManagementModal({
                 </label>
                 <input
                   type="email"
-                  className="w-full px-4 py-2 rounded-lg bg-background-dark border border-border-dark text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50"
+                  className="w-full px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-colors"
                   style={{ width: '100%', minWidth: '0', boxSizing: 'border-box' }}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -138,30 +167,45 @@ export function MemberManagementModal({
 
               <div style={{ width: '100%', minWidth: '0' }}>
                 <label className="block text-text-secondary text-sm font-medium mb-1" style={{ width: '100%', minWidth: '0' }}>
+                  Work Group *
+                </label>
+                <CustomSelect
+                  value={formData.groupId}
+                  onChange={(value) => setFormData({ ...formData, groupId: value, roleId: '' })}
+                  options={allPermissionGroups.map((g) => ({
+                    value: g.id,
+                    label: g.name,
+                  }))}
+                  placeholder="Select a work group"
+                  className="w-full"
+                />
+              </div>
+
+              <div style={{ width: '100%', minWidth: '0' }}>
+                <label className="block text-text-secondary text-sm font-medium mb-1" style={{ width: '100%', minWidth: '0' }}>
                   Role *
                 </label>
-                <select
-                  className="w-full px-4 py-2 rounded-lg bg-background-dark border border-border-dark text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 appearance-none form-select-arrow"
-                  style={{ width: '100%', minWidth: '0', boxSizing: 'border-box' }}
+                <CustomSelect
                   value={formData.roleId}
-                  onChange={(e) => setFormData({ ...formData, roleId: e.target.value })}
-                >
-                  {group.roles.map((role) => (
-                    <option key={role.id} value={role.id}>
-                      {role.name} (Level {role.level})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) => setFormData({ ...formData, roleId: value })}
+                  options={availableRoles.map((role) => ({
+                    value: role.id,
+                    label: `${role.name} (Level ${role.level})`,
+                  }))}
+                  placeholder="Select a role"
+                  className="w-full"
+                  disabled={!formData.groupId || availableRoles.length === 0}
+                />
               </div>
             </div>
 
             {/* 右侧：权限预览 */}
             <div className="flex flex-col overflow-y-auto pl-4 border-l border-border-dark" style={{ minWidth: '0' }}>
-              {formData.roleId ? (
+              {formData.roleId && selectedGroup ? (
                 <>
                   <p className="text-sm font-semibold text-primary mb-3" style={{ width: '100%', minWidth: '0' }}>Selected Role Permissions</p>
                   <div className="space-y-2" style={{ width: '100%', minWidth: '0' }}>
-                    {group.roles
+                    {selectedGroup.roles
                       .find((r) => r.id === formData.roleId)
                       ?.permissions.map((perm) => (
                         <div key={perm.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors" style={{ width: '100%', minWidth: '0' }}>
