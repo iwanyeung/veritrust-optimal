@@ -32,12 +32,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
   
   // AI 综合总结部分
   doc.setFontSize(14);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text('Executive Summary', 20, yPosition);
   yPosition += 8;
   
   doc.setFontSize(10);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('helvetica', 'normal');
   
   // 添加背景框
   doc.setDrawColor(200, 200, 200);
@@ -52,12 +52,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
   // 关键发现
   if (applicant.aiSummary?.keyFindings && applicant.aiSummary.keyFindings.length > 0) {
     doc.setFontSize(12);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Key Findings:', 20, yPosition);
     yPosition += 8;
     
     doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
+    doc.setFont('helvetica', 'normal');
     applicant.aiSummary.keyFindings.forEach((finding) => {
       if (yPosition > 270) {
         doc.addPage();
@@ -73,12 +73,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
   // 推荐结论
   if (applicant.aiSummary?.recommendation) {
     doc.setFontSize(12);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Recommendation:', 20, yPosition);
     yPosition += 8;
     
     doc.setFontSize(10);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     const recLines = doc.splitTextToSize(applicant.aiSummary.recommendation, 165);
     doc.text(recLines, 25, yPosition);
     yPosition += recLines.length * 5 + 10;
@@ -96,12 +96,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
       yPosition = 20;
     }
     doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Database Screening Results', 20, yPosition);
     yPosition += 10;
     
     doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
+    doc.setFont('helvetica', 'normal');
     doc.text(`Sanctions Check: ${applicant.databaseChecks.sanctionsCheck.status}`, 20, yPosition);
     yPosition += 7;
     doc.text(`Adverse Media Check: ${applicant.databaseChecks.adverseMediaCheck.status}`, 20, yPosition);
@@ -119,12 +119,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
       yPosition = 20;
     }
     doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Material Review Summary', 20, yPosition);
     yPosition += 10;
     
     doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
+    doc.setFont('helvetica', 'normal');
     doc.text(
       `Documents Verified: ${applicant.materialReview.documentsVerified} / ${applicant.materialReview.documentsTotal}`,
       20,
@@ -141,12 +141,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
     yPosition = 20;
   }
   doc.setFontSize(14);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text('Company Information', 20, yPosition);
   yPosition += 10;
   
   doc.setFontSize(10);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('helvetica', 'normal');
   doc.text(`Company Name: ${applicant.companyName}`, 20, yPosition);
   yPosition += 7;
   doc.text(`Company ID: ${applicant.companyId}`, 20, yPosition);
@@ -167,12 +167,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
       yPosition = 20;
     }
     doc.setFontSize(14);
-    doc.setFont(undefined, 'bold');
+    doc.setFont('helvetica', 'bold');
     doc.text('Review Comments', 20, yPosition);
     yPosition += 10;
     
     doc.setFontSize(10);
-    doc.setFont(undefined, 'normal');
+    doc.setFont('helvetica', 'normal');
     doc.text(`Reviewer: ${applicant.reviewComments.reviewer}`, 20, yPosition);
     yPosition += 7;
     doc.text(`Review Date: ${applicant.reviewComments.reviewDate}`, 20, yPosition);
@@ -194,12 +194,12 @@ export async function exportApplicantReport(applicant: CorporateApplicantDetails
     yPosition = 20;
   }
   doc.setFontSize(14);
-  doc.setFont(undefined, 'bold');
+  doc.setFont('helvetica', 'bold');
   doc.text('Shareholders', 20, yPosition);
   yPosition += 10;
   
   doc.setFontSize(10);
-  doc.setFont(undefined, 'normal');
+  doc.setFont('helvetica', 'normal');
   applicant.shareholders.forEach((shareholder, index) => {
     if (yPosition > 270) {
       doc.addPage();
