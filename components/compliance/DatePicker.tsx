@@ -51,12 +51,12 @@ export function DatePicker({ value, onChange, className, placeholder = 'Select d
         const spaceOnTop = rect.top;
         
         // 水平定位：如果右侧空间不足，从右侧对齐
-        const horizontalPosition = spaceOnRight < popupWidth && spaceOnLeft > spaceOnRight
+        const horizontalPosition: { left: number | undefined; right: number | undefined } = spaceOnRight < popupWidth && spaceOnLeft > spaceOnRight
           ? { left: undefined, right: viewportWidth - rect.right + window.scrollX }
           : { left: rect.left + window.scrollX, right: undefined };
         
         // 垂直定位：如果下方空间不足，显示在上方
-        const verticalPosition = spaceOnBottom < popupHeight && spaceOnTop > spaceOnBottom
+        const verticalPosition: { top: number | undefined; bottom: number | undefined } = spaceOnBottom < popupHeight && spaceOnTop > spaceOnBottom
           ? { top: undefined, bottom: viewportHeight - rect.top + window.scrollY }
           : { top: rect.bottom + window.scrollY + 4, bottom: undefined };
         
