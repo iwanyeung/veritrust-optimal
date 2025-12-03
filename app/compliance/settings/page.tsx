@@ -371,7 +371,7 @@ function NotificationSettings() {
       ...notifications,
       [category]: {
         ...notifications[category],
-        [key]: !notifications[category][key as keyof typeof notifications.email],
+        [key]: !(notifications[category] as Record<string, boolean>)[key],
       },
     });
   };
