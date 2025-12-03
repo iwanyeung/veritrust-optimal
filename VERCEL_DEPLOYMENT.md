@@ -60,7 +60,14 @@
 
 应该能看到：
 - ✅ 主页（Welcome to VeriTrust）
-- ✅ 可以访问 `/step1` 到 `/step9`
+- ✅ 可以访问 `/step1` 到 `/step9`（Onboard 产品）
+- ✅ 可以访问 `/compliance`（Compliance Dashboard）
+- ✅ 可以访问 `/compliance/documents`（Documents Management）
+- ✅ 可以访问 `/compliance/team-roles`（Team Roles Management）
+- ✅ 可以访问 `/compliance/database`（Compliance Database）
+- ✅ 可以访问 `/compliance/workflow`（Workflow Builder）
+- ✅ 可以访问 `/compliance/applicants`（Applicants Management）
+- ✅ 可以访问 `/compliance/e-signature`（e-Signature）
 - ✅ 不再出现 404 错误
 
 ## 常见问题排查
@@ -140,9 +147,38 @@
 - [ ] Build Logs 显示构建成功
 - [ ] 没有 404 错误
 - [ ] 主页可以正常访问
-- [ ] 所有路由（/step1 到 /step9）可以正常访问
+- [ ] Onboard 产品路由（/step1 到 /step9）可以正常访问
+- [ ] Compliance 产品主页（/compliance）可以正常访问
+- [ ] Compliance 子路由可以正常访问：
+  - [ ] /compliance/documents
+  - [ ] /compliance/team-roles
+  - [ ] /compliance/database
+  - [ ] /compliance/workflow
+  - [ ] /compliance/applicants
+  - [ ] /compliance/e-signature
+
+## Compliance 产品访问
+
+部署成功后，Compliance 产品可通过以下路由访问：
+
+### 主要路由
+- **Compliance Dashboard**: `domain.com/compliance`
+- **Documents Management**: `domain.com/compliance/documents`
+- **Team Roles Management**: `domain.com/compliance/team-roles`
+- **Compliance Database**: `domain.com/compliance/database`
+- **Workflow Builder**: `domain.com/compliance/workflow`
+- **Applicants Management**: `domain.com/compliance/applicants`
+- **e-Signature**: `domain.com/compliance/e-signature`
+
+### 功能特性
+- ✅ 完整的响应式设计，支持 14 寸笔记本屏幕
+- ✅ 可拖拽调整的侧边栏（Documents 页面）
+- ✅ 组织架构图可视化
+- ✅ 文档管理和 AI OCR 提取
+- ✅ 团队角色和权限管理
+- ✅ 活动日志和排序功能
 
 ---
 
-**最后更新**: 2025-11-26
+**最后更新**: 2025-12-02
 
