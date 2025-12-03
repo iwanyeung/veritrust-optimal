@@ -212,7 +212,7 @@ export function TemplateSelector({ onSelect, onUpload }: TemplateSelectorProps) 
                   </div>
                 </div>
                 {/* More options button */}
-                <div className="absolute top-2 right-2 z-10" ref={(el) => (menuRefs.current[template.id] = el)}>
+                <div className="absolute top-2 right-2 z-10" ref={(el) => { menuRefs.current[template.id] = el; }}>
                   <button
                     onClick={(e) => handleMenuToggle(template.id, e)}
                     className="p-1.5 rounded-lg bg-background-dark/80 hover:bg-background-dark transition-colors"
