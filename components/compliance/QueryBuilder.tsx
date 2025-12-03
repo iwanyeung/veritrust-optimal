@@ -158,8 +158,7 @@ export function QueryBuilder({
                 onChange={(value) =>
                   updateCondition(condition.id, { logic: value as 'AND' | 'OR' })
                 }
-                className="flex-shrink-0"
-                style={{ minWidth: '100px' }}
+                className="flex-shrink-0 min-w-[100px]"
               />
             )}
           </div>
