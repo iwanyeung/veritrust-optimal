@@ -122,13 +122,14 @@ export default function CorporateApplicantDetailPage() {
     if (!applicant) return;
     
     // 更新审核意见
-    const updatedApplicant = {
+    const decision: 'Approved' | 'Rejected' = applicant.status === 'Approved' ? 'Approved' : 'Rejected';
+    const updatedApplicant: CorporateApplicantDetails = {
       ...applicant,
       reviewComments: {
         reviewer: applicant.assignedTo, // 使用当前分配人
         reviewDate: new Date().toISOString().split('T')[0],
         comments: reviewComments,
-        decision: applicant.status === 'Approved' ? 'Approved' : 'Rejected',
+        decision: decision,
       },
     };
     
