@@ -111,7 +111,7 @@ export function WorkflowCanvas({
           style: { stroke: '#00FF85', strokeWidth: 2 },
           type: 'straight', // 默认使用直线连接，更容易对齐
           markerEnd: {
-            type: 'arrowclosed',
+            type: 'arrowclosed' as any,
             color: '#00FF85',
           }, // 默认添加箭头标记（React Flow 会自动处理箭头）
         }}
