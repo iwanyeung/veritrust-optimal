@@ -21,7 +21,7 @@ import { CustomSelect, SelectOption } from '@/components/compliance/CustomSelect
 import { buildQueryFilter, formatQueryDescription } from '@/lib/compliance/queryUtils';
 import { clsx } from 'clsx';
 
-interface DatabaseRecord {
+export interface DatabaseRecord {
   id: string;
   entityName: string;
   entityType: 'company' | 'individual';
