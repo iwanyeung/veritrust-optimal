@@ -115,7 +115,7 @@ export function WorkflowCanvas({
             color: '#00FF85',
           }, // 默认添加箭头标记（React Flow 会自动处理箭头）
         }}
-        connectionMode="loose" // 允许更灵活的连接
+        connectionMode="strict" // 使用严格连接模式
       >
         <Background color="#1f2937" gap={24} />
         <Controls 
