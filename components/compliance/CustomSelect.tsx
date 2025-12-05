@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { clsx } from 'clsx';
 
 export interface SelectOption {
@@ -34,13 +34,16 @@ export function CustomSelect({
     bottom: number | undefined;
     left: number | undefined;
     right: number | undefined;
+    width?: number;
   }>({ 
     top: 0, 
     bottom: undefined,
     left: 0, 
-    right: undefined
+    right: undefined,
+    width: undefined
   });
 
+  // 直接计算 selectedOption - React 会在 value 变化时自动重新渲染
   const selectedOption = options.find((opt) => opt.value === value);
 
   useEffect(() => {
@@ -64,16 +67,29 @@ export function CustomSelect({
   }, [isOpen, options.length]);
 
   const handleSelect = (optionValue: string) => {
-    if (!options.find((opt) => opt.value === optionValue)?.disabled) {
-      onChange(optionValue);
+    const option = options.find((opt) => opt.value === optionValue);
+    if (option && !option.disabled) {
+      // 先关闭菜单
       setIsOpen(false);
+      // 然后更新值 - 确保在同一个事件循环中执行
+      onChange(optionValue);
     }
   };
 
   const calculatePosition = () => {
     if (buttonRef.current) {
       const rect = buttonRef.current.getBoundingClientRect();
-      const popupWidth = rect.width;
+      // 计算下拉菜单的最小宽度，确保能容纳最长的选项文字
+      const minPopupWidth = Math.max(rect.width, 200);
+      // 计算实际需要的宽度（基于选项文字长度）
+      const maxOptionWidth = Math.max(
+        ...options.map(opt => {
+          // 估算文字宽度（每个字符约 8px，加上 padding）
+          return opt.label.length * 8 + 60;
+        }),
+        minPopupWidth
+      );
+      const popupWidth = Math.min(maxOptionWidth, 400); // 最大宽度限制为 400px
       const popupHeight = Math.min(options.length * 40 + 8, 240);
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
@@ -95,6 +111,7 @@ export function CustomSelect({
       setPopupPosition({
         ...horizontalPosition,
         ...verticalPosition,
+        width: popupWidth, // 添加宽度到位置对象中
       });
     }
   };
@@ -117,9 +134,9 @@ export function CustomSelect({
           }
         }}
         className={clsx(
-          'flex items-center justify-between w-full px-3 py-2 rounded-lg',
+          'flex items-center justify-between gap-3 w-full px-4 py-2.5 rounded-lg',
           'bg-card-dark border border-border-dark',
-          'text-text-primary text-sm font-medium',
+          'text-text-primary text-sm',
           'focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50',
           'transition-colors duration-200',
           'hover:border-primary/50',
@@ -127,12 +144,14 @@ export function CustomSelect({
           isOpen && 'border-primary/50 ring-2 ring-primary/50'
         )}
       >
-        <span className={clsx('truncate', !selectedOption && 'text-text-secondary')}>
+        <span 
+          className={clsx('flex-shrink-0 whitespace-nowrap', !selectedOption && 'text-text-secondary')}
+        >
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <span
           className={clsx(
-            'material-symbols-outlined text-text-secondary text-lg transition-transform duration-200 ml-2 flex-shrink-0',
+            'material-symbols-outlined text-text-secondary text-base transition-transform duration-200 flex-shrink-0',
             isOpen && 'rotate-180'
           )}
         >
@@ -152,7 +171,8 @@ export function CustomSelect({
           <div 
             className="fixed z-50 rounded-lg bg-card-dark border border-border-dark shadow-2xl shadow-black/50 overflow-hidden"
             style={{
-              width: `${buttonRef.current?.offsetWidth || 200}px`,
+              width: popupPosition.width ? `${popupPosition.width}px` : `${buttonRef.current?.offsetWidth || 200}px`,
+              minWidth: '200px',
               ...(popupPosition.top !== undefined 
                 ? { top: `${popupPosition.top}px` }
                 : { bottom: `${popupPosition.bottom}px` }
@@ -189,7 +209,7 @@ export function CustomSelect({
                         check
                       </span>
                     )}
-                    <span className={clsx('flex-1 truncate', !isSelected && 'ml-6')}>
+                    <span className={clsx('flex-1', !isSelected && 'ml-6')} style={{ wordBreak: 'break-word', whiteSpace: 'normal' }}>
                       {option.label}
                     </span>
                   </button>

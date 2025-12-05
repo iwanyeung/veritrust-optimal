@@ -21,6 +21,14 @@
   --color-status-warning: #F0AD4E;
   --color-status-error: #ef4444;
 
+  /* TrustNet 专属配色 - 深蓝 + 青色渐变 */
+  --color-trustnet-primary: #06B6D4;        /* 青色 - 主色调 */
+  --color-trustnet-secondary: #0EA5E9;      /* 亮蓝 - 辅助色 */
+  --color-trustnet-accent: #00D9FF;         /* 荧光蓝 - 强调色 */
+  --color-trustnet-glow: #06B6D4;          /* 发光效果 */
+  --color-trustnet-sidebar-bg: #0F1B2E;     /* 深蓝灰背景 */
+  --color-trustnet-card-bg: #111827;       /* 稍亮的卡片背景 */
+
   /* 字体系统 */
   --font-display: 'Inter', 'SF Pro Display', system-ui, sans-serif;
 
@@ -495,6 +503,25 @@ textarea::-webkit-scrollbar-thumb:hover {
   box-shadow: 0 4px 6px -1px rgba(0, 255, 133, 0.2), 0 2px 4px -1px rgba(0, 255, 133, 0.1) !important;
 }
 
+/* TrustNet 主题 - React Flow Controls 按钮样式 */
+.trustnet-network-topology .react-flow__controls-button {
+  background: transparent !important;
+  border: 1px solid rgba(6, 182, 212, 0.2) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.trustnet-network-topology .react-flow__controls-button:hover {
+  background: #06B6D4 !important;
+  color: var(--color-background-dark) !important;
+  border-color: #06B6D4 !important;
+  transform: scale(1.02) !important;
+  box-shadow: 0 4px 6px -1px rgba(6, 182, 212, 0.2), 0 2px 4px -1px rgba(6, 182, 212, 0.1) !important;
+}
+
+.trustnet-network-topology .react-flow__controls-button svg {
+  fill: currentColor !important;
+}
+
 .react-flow__controls-button:active {
   transform: scale(0.98) !important;
 }
@@ -531,6 +558,45 @@ textarea::-webkit-scrollbar-thumb:hover {
   filter: drop-shadow(0 0 4px var(--color-primary)) !important;
 }
 
+/* TrustNet 主题 - MiniMap 样式 */
+.trustnet-network-topology .react-flow__minimap-node {
+  stroke: #06B6D4 !important;
+}
+
+.trustnet-network-topology .react-flow__minimap-node:hover {
+  filter: drop-shadow(0 0 4px #06B6D4) !important;
+}
+
+/* TrustNet 主题 - React Flow 边样式 */
+.trustnet-network-topology .react-flow__edge {
+  stroke-width: 2 !important;
+  opacity: 1 !important;
+  z-index: 1 !important;
+  pointer-events: all !important;
+}
+
+.trustnet-network-topology .react-flow__edge-path {
+  opacity: 1 !important;
+  fill: none !important;
+}
+
+.trustnet-network-topology .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 3 !important;
+}
+
+.trustnet-network-topology .react-flow__edge-text {
+  fill: #06B6D4 !important;
+}
+
+.trustnet-network-topology .react-flow__edge-textbg {
+  fill: rgba(10, 15, 31, 0.8) !important;
+}
+
+/* 隐藏 ReactFlow attribution */
+.trustnet-network-topology .react-flow__attribution {
+  display: none !important;
+}
+
 /* Custom Select Dropdown Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
@@ -547,4 +613,134 @@ textarea::-webkit-scrollbar-thumb:hover {
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-secondary);
+}
+
+/* TrustNet Settings - CustomSelect 主题色覆盖 */
+.app-trustnet-settings button[class*="focus:ring-primary"] {
+  --tw-ring-color: rgba(6, 182, 212, 0.5) !important;
+}
+
+.app-trustnet-settings button[class*="border-primary"] {
+  border-color: rgba(6, 182, 212, 0.5) !important;
+}
+
+.app-trustnet-settings button[class*="hover:border-primary"]:hover {
+  border-color: rgba(6, 182, 212, 0.5) !important;
+}
+
+.app-trustnet-settings div[class*="bg-primary"] {
+  background-color: rgba(6, 182, 212, 0.2) !important;
+}
+
+.app-trustnet-settings span[class*="text-primary"],
+.app-trustnet-settings button[class*="text-primary"] {
+  color: #06B6D4 !important;
+}
+
+.app-trustnet-settings button[class*="bg-primary"] {
+  background-color: rgba(6, 182, 212, 0.2) !important;
+}
+
+.app-trustnet-settings button[class*="hover:bg-background-dark"]:hover {
+  background-color: rgba(10, 15, 31, 0.5) !important;
+}
+
+/* TrustNet Settings - 下拉菜单文字颜色为白色 */
+.app-trustnet-settings div[class*="fixed z-50"] button {
+  color: #FFFFFF !important;
+}
+
+.app-trustnet-settings div[class*="fixed z-50"] button[class*="text-primary"],
+.app-trustnet-settings div[class*="fixed z-50"] button span.material-symbols-outlined.text-primary {
+  color: #06B6D4 !important;
+}
+
+/* TrustNet Settings - 单选按钮和复选框主题色 */
+.app-trustnet-settings input[type="radio"],
+.app-trustnet-settings input[type="checkbox"],
+.app-trustnet-settings .trustnet-radio,
+.app-trustnet-settings .trustnet-checkbox {
+  accent-color: #06B6D4 !important;
+  width: 1.125rem !important;
+  height: 1.125rem !important;
+  cursor: pointer !important;
+  border: 2px solid rgba(6, 182, 212, 0.3) !important;
+  transition: all 0.2s ease-in-out !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  border-radius: 50% !important;
+}
+
+.app-trustnet-settings input[type="checkbox"],
+.app-trustnet-settings .trustnet-checkbox {
+  border-radius: 0.25rem !important;
+}
+
+.app-trustnet-settings input[type="radio"]:checked,
+.app-trustnet-settings input[type="checkbox"]:checked,
+.app-trustnet-settings .trustnet-radio:checked,
+.app-trustnet-settings .trustnet-checkbox:checked {
+  border-color: #06B6D4 !important;
+  background-color: #06B6D4 !important;
+  position: relative !important;
+}
+
+.app-trustnet-settings input[type="radio"]:checked::after,
+.app-trustnet-settings .trustnet-radio:checked::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 0.375rem !important;
+  height: 0.375rem !important;
+  border-radius: 50% !important;
+  background-color: var(--color-background-dark) !important;
+}
+
+.app-trustnet-settings input[type="checkbox"]:checked::after,
+.app-trustnet-settings .trustnet-checkbox:checked::after {
+  content: '✓' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  color: var(--color-background-dark) !important;
+  font-size: 0.75rem !important;
+  font-weight: bold !important;
+  line-height: 1 !important;
+}
+
+.app-trustnet-settings input[type="radio"]:hover,
+.app-trustnet-settings input[type="checkbox"]:hover,
+.app-trustnet-settings .trustnet-radio:hover,
+.app-trustnet-settings .trustnet-checkbox:hover {
+  border-color: rgba(6, 182, 212, 0.6) !important;
+}
+
+.app-trustnet-settings input[type="radio"]:focus,
+.app-trustnet-settings input[type="checkbox"]:focus,
+.app-trustnet-settings .trustnet-radio:focus,
+.app-trustnet-settings .trustnet-checkbox:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.5), 0 0 0 4px rgba(6, 182, 212, 0.2) !important;
+}
+
+/* TrustNet 主题 - 优化连接点显示，让它们更自然 */
+.trustnet-network-topology .react-flow__handle {
+  opacity: 0 !important;
+  transition: opacity 0.2s ease-in-out !important;
+  background: rgba(6, 182, 212, 0.4) !important;
+  border: none !important;
+  width: 6px !important;
+  height: 6px !important;
+}
+
+.trustnet-network-topology .react-flow__node:hover .react-flow__handle {
+  opacity: 0.6 !important;
+}
+
+.trustnet-network-topology .react-flow__handle-connected {
+  opacity: 0.3 !important;
 }
