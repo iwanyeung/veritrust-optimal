@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Card } from '@/components/shared/Card';
 import { clsx } from 'clsx';
-import { CustomSelect, SelectOption } from '@/components/compliance/CustomSelect';
+import { CustomSelect, SelectOption } from '@/components/trustnet/CustomSelect';
 
 export default function TrustNetSettingsPage() {
   const [activeTab, setActiveTab] = useState<'account' | 'security' | 'network' | 'data-packages' | 'notifications' | 'preferences' | 'api'>('account');

@@ -15,7 +15,7 @@ export function DatePicker({ value, onChange, className, placeholder = 'Select d
   const [isOpen, setIsOpen] = useState(false);
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const pickerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLButtonElement>(null);
   const [popupPosition, setPopupPosition] = useState<{
     top: number | undefined;
     bottom: number | undefined;

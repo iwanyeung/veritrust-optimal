@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import React from 'react';
 import { Card } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
@@ -226,18 +226,32 @@ export default function DataPackagesPage() {
     });
   };
 
-  // 生成固定的粒子数据，避免 hydration mismatch
-  const particleData = useMemo(() => {
-    return Array.from({ length: 20 }, () => ({
-      r: Math.random() * 2,
-      cxFrom: Math.random() * 800,
-      cxTo: Math.random() * 800,
-      cyFrom: Math.random() * 600,
-      cyTo: Math.random() * 600,
-      durCx: 5 + Math.random() * 10,
-      durCy: 5 + Math.random() * 10,
-      durOpacity: 2 + Math.random() * 3,
-    }));
+  // 生成粒子数据，只在客户端生成以避免 hydration mismatch
+  const [particleData, setParticleData] = useState<Array<{
+    r: number;
+    cxFrom: number;
+    cxTo: number;
+    cyFrom: number;
+    cyTo: number;
+    durCx: number;
+    durCy: number;
+    durOpacity: number;
+  }>>([]);
+
+  useEffect(() => {
+    // 只在客户端生成粒子数据
+    setParticleData(
+      Array.from({ length: 20 }, () => ({
+        r: Math.random() * 2,
+        cxFrom: Math.random() * 800,
+        cxTo: Math.random() * 800,
+        cyFrom: Math.random() * 600,
+        cyTo: Math.random() * 600,
+        durCx: 5 + Math.random() * 10,
+        durCy: 5 + Math.random() * 10,
+        durOpacity: 2 + Math.random() * 3,
+      }))
+    );
   }, []);
 
   // 处理访问级别变更
@@ -393,32 +407,34 @@ export default function DataPackagesPage() {
                   <rect width="800" height="600" fill="url(#bgRadial)" />
                   
                   {/* 数据流粒子效果 - 使用TrustNet青色 */}
-                  <g opacity="0.3">
-                    {particleData.map((particle, i) => (
-                      <circle key={i} r={particle.r} fill="#06B6D4">
-                        <animate
-                          attributeName="cx"
-                          from={particle.cxFrom}
-                          to={particle.cxTo}
-                          dur={`${particle.durCx}s`}
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="cy"
-                          from={particle.cyFrom}
-                          to={particle.cyTo}
-                          dur={`${particle.durCy}s`}
-                          repeatCount="indefinite"
-                        />
-                        <animate
-                          attributeName="opacity"
-                          values="0;1;0"
-                          dur={`${particle.durOpacity}s`}
-                          repeatCount="indefinite"
-                        />
-                      </circle>
-                    ))}
-                  </g>
+                  {particleData.length > 0 && (
+                    <g opacity="0.3">
+                      {particleData.map((particle, i) => (
+                        <circle key={i} r={particle.r} fill="#06B6D4">
+                          <animate
+                            attributeName="cx"
+                            from={particle.cxFrom}
+                            to={particle.cxTo}
+                            dur={`${particle.durCx}s`}
+                            repeatCount="indefinite"
+                          />
+                          <animate
+                            attributeName="cy"
+                            from={particle.cyFrom}
+                            to={particle.cyTo}
+                            dur={`${particle.durCy}s`}
+                            repeatCount="indefinite"
+                          />
+                          <animate
+                            attributeName="opacity"
+                            values="0;1;0"
+                            dur={`${particle.durOpacity}s`}
+                            repeatCount="indefinite"
+                          />
+                        </circle>
+                      ))}
+                    </g>
+                  )}
 
                   {/* 中心保险库主体 */}
                   <g transform="translate(400, 300)">
