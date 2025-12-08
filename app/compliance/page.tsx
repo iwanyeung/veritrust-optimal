@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card } from '@/components/shared/Card';
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import CountUp from '@/components/shared/CountUp';
+import { CustomSelect } from '@/components/compliance/CustomSelect';
 
 interface Activity {
   id: string;
@@ -96,7 +97,7 @@ function ApplicantWorldMapMock() {
   const maxValue = Math.max(...applicantRegions.map((r) => r.value));
 
   return (
-    <div className="relative flex-1 min-h-[260px] rounded-lg bg-gradient-to-br from-slate-900 via-blue-950/30 to-slate-900 border border-border-dark overflow-hidden">
+    <div className="relative flex-1 min-h-[260px] rounded-lg bg-gradient-to-br from-background-dark via-card-dark/50 to-background-dark border border-border-dark overflow-hidden">
       <ComposableMap
         projection="geoMercator"
         projectionConfig={{
@@ -113,12 +114,12 @@ function ApplicantWorldMapMock() {
               <Geography
                 key={geo.rsmKey}
                 geography={geo}
-                fill="#334155"
-                stroke="#475569"
+                fill="#1f2937"
+                stroke="#374151"
                 strokeWidth={0.5}
                 style={{
                   default: { outline: 'none' },
-                  hover: { fill: '#3b4a5a', outline: 'none' },
+                  hover: { fill: '#374151', outline: 'none' },
                   pressed: { outline: 'none' },
                 }}
               />
@@ -130,23 +131,23 @@ function ApplicantWorldMapMock() {
         {applicantRegions.map((region) => {
           const size = 4 + (region.value / maxValue) * 8;
           
-          // 根据数值范围确定颜色（数量越多颜色越深）
+          // 根据数值范围确定颜色（数量越多颜色越亮，使用主题色系）
           let color, glowColor, strokeColor;
           if (region.value >= 100) {
-            // 100+ : 深蓝色（最深）
-            color = '#1e40af'; // blue-800
-            glowColor = 'rgba(30, 64, 175, 0.9)';
-            strokeColor = '#2563eb'; // blue-600
+            // 100+ : 最亮的primary色（荧光绿）
+            color = '#00FF85'; // primary
+            glowColor = 'rgba(0, 255, 133, 0.9)';
+            strokeColor = '#00FF85'; // primary
           } else if (region.value >= 10) {
-            // 10-100 : 中蓝色
-            color = '#3b82f6'; // blue-500
-            glowColor = 'rgba(59, 130, 246, 0.8)';
-            strokeColor = '#60a5fa'; // blue-400
+            // 10-100 : 中等亮度的primary色
+            color = '#00CC6A'; // 稍暗的primary色
+            glowColor = 'rgba(0, 204, 106, 0.8)';
+            strokeColor = '#00FF85'; // primary
           } else {
-            // 0-10 : 浅灰蓝色（最浅）
-            color = '#64748b'; // slate-500
-            glowColor = 'rgba(100, 116, 139, 0.6)';
-            strokeColor = '#94a3b8'; // slate-400
+            // 0-10 : 较暗的primary色或灰色
+            color = '#475569'; // slate-600，与主题灰色系一致
+            glowColor = 'rgba(71, 85, 105, 0.6)';
+            strokeColor = '#64748b'; // slate-500
           }
           
           const isBreathing = true; // 所有圆点都有呼吸效果
@@ -160,7 +161,13 @@ function ApplicantWorldMapMock() {
                     r={size + 4}
                     fill={color}
                     fillOpacity={0.2}
-                    animate={{ r: [size + 4, size + 8, size + 4], opacity: [0.25, 0.1, 0.25] }}
+                    style={{
+                      filter: `drop-shadow(0 0 4px ${glowColor})`,
+                    }}
+                    animate={{ 
+                      r: [size + 4, size + 8, size + 4], 
+                      opacity: [0.25, 0.1, 0.25],
+                    }}
                     transition={{
                       duration: 1.8,
                       repeat: Infinity,
@@ -173,6 +180,9 @@ function ApplicantWorldMapMock() {
                     fill={color}
                     fillOpacity={0.2}
                     className="group-hover:fill-opacity-40 transition-all"
+                    style={{
+                      filter: `drop-shadow(0 0 4px ${glowColor})`,
+                    }}
                   />
                 )}
                 {/* 主圆点 */}
@@ -423,6 +433,14 @@ function RiskDistributionChart() {
 }
 
 export default function ComplianceDashboardPage() {
+  const [selectedTimePeriod, setSelectedTimePeriod] = useState('last-7-days');
+
+  const timePeriodOptions = [
+    { value: 'last-7-days', label: 'Last 7 days' },
+    { value: 'last-30-days', label: 'Last 30 days' },
+    { value: 'this-quarter', label: 'This quarter' },
+  ];
+
   return (
     <>
       {/* Header */}
@@ -430,7 +448,7 @@ export default function ComplianceDashboardPage() {
         <h2 className="text-text-primary text-xl font-bold leading-tight">
           Dashboard Overview
         </h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
+        <div className="flex items-center gap-3">
           <label className="flex flex-col !h-10 max-w-[280px] flex-shrink-0">
             <div className="flex items-stretch rounded-lg h-full focus-within:ring-2 focus-within:ring-primary/50 focus-within:outline-none">
               <div className="text-text-secondary flex items-center justify-center pl-3 pr-3 bg-card-dark rounded-l-lg min-w-[44px] flex-shrink-0">
@@ -451,7 +469,6 @@ export default function ComplianceDashboardPage() {
               3
             </span>
           </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
         </div>
       </header>
 
@@ -560,11 +577,12 @@ export default function ComplianceDashboardPage() {
                   Visualize where applications are coming from, by jurisdiction.
                 </p>
               </div>
-              <select className="text-xs border border-border-dark rounded-md px-2 py-1 text-text-secondary bg-background-dark">
-                <option>Last 7 days</option>
-                <option>Last 30 days</option>
-                <option>This quarter</option>
-              </select>
+              <CustomSelect
+                options={timePeriodOptions}
+                value={selectedTimePeriod}
+                onChange={(value) => setSelectedTimePeriod(value)}
+                className="w-auto min-w-[140px]"
+              />
             </div>
 
             {/* 世界地图可视化 */}
@@ -573,13 +591,13 @@ export default function ComplianceDashboardPage() {
             {/* 图例 */}
             <div className="mt-3 flex items-center gap-4 text-[11px] text-text-secondary">
               <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-slate-500" /> 0–10
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#475569' }} /> 0–10
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-blue-500" /> 10–100
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#00CC6A' }} /> 10–100
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="w-3 h-3 rounded-full bg-blue-800" /> 100+
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#00FF85' }} /> 100+
               </span>
             </div>
           </Card>
@@ -591,13 +609,13 @@ export default function ComplianceDashboardPage() {
               <h3 className="text-text-primary text-lg font-bold leading-tight mb-4">
                 Key Efficiency Metrics
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {/* Avg. Processing Time */}
-                <div>
-                  <p className="text-text-secondary text-xs font-medium mb-1">
+                <div className="flex flex-col min-w-0 h-full">
+                  <p className="text-text-secondary text-xs font-medium mb-1 min-h-[2.5rem] leading-tight">
                     Avg. Processing Time
                   </p>
-                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1">
+                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1 whitespace-nowrap">
                     <CountUp 
                       to={3.5} 
                       from={0}
@@ -606,25 +624,26 @@ export default function ComplianceDashboardPage() {
                       className="text-2xl font-bold"
                     /> <span className="text-base font-medium">hours</span>
                   </p>
-                  <div className="flex gap-1.5 items-center">
-                    <span
-                      className="material-symbols-outlined text-primary"
-                      style={{ fontSize: '16px' }}
-                    >
-                      arrow_upward
-                    </span>
-                    <p className="text-primary text-xs font-medium leading-normal">
-                      +1.2% vs last week
-                    </p>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <div className="flex gap-1.5 items-center">
+                      <span
+                        className="material-symbols-outlined text-primary flex-shrink-0"
+                        style={{ fontSize: '16px', lineHeight: '1' }}
+                      >
+                        arrow_upward
+                      </span>
+                      <span className="text-primary text-xs font-medium leading-normal">+1.2%</span>
+                    </div>
+                    <span className="text-primary text-xs font-medium leading-normal">vs last week</span>
                   </div>
                 </div>
 
                 {/* Auto-Approval Rate */}
-                <div>
-                  <p className="text-text-secondary text-xs font-medium mb-1">
+                <div className="flex flex-col min-w-0 h-full">
+                  <p className="text-text-secondary text-xs font-medium mb-1 min-h-[2.5rem] leading-tight">
                     Auto-Approval Rate
                   </p>
-                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1">
+                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1 whitespace-nowrap">
                     <CountUp 
                       to={82} 
                       from={0}
@@ -633,25 +652,26 @@ export default function ComplianceDashboardPage() {
                       className="text-2xl font-bold"
                     />%
                   </p>
-                  <div className="flex gap-1.5 items-center">
-                    <span
-                      className="material-symbols-outlined text-primary"
-                      style={{ fontSize: '16px' }}
-                    >
-                      arrow_upward
-                    </span>
-                    <p className="text-primary text-xs font-medium leading-normal">
-                      +0.8% vs last week
-                    </p>
-              </div>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <div className="flex gap-1.5 items-center">
+                      <span
+                        className="material-symbols-outlined text-primary flex-shrink-0"
+                        style={{ fontSize: '16px', lineHeight: '1' }}
+                      >
+                        arrow_upward
+                      </span>
+                      <span className="text-primary text-xs font-medium leading-normal">+0.8%</span>
+                    </div>
+                    <span className="text-primary text-xs font-medium leading-normal">vs last week</span>
+                  </div>
                 </div>
 
                 {/* SLA Compliance */}
-                <div>
-                  <p className="text-text-secondary text-xs font-medium mb-1">
+                <div className="flex flex-col min-w-0 h-full">
+                  <p className="text-text-secondary text-xs font-medium mb-1 min-h-[2.5rem] leading-tight">
                     SLA Compliance
                   </p>
-                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1">
+                  <p className="text-text-primary text-2xl font-bold leading-tight mb-1 whitespace-nowrap">
                     <CountUp 
                       to={99.7} 
                       from={0}
@@ -660,17 +680,18 @@ export default function ComplianceDashboardPage() {
                       className="text-2xl font-bold"
                     />%
                   </p>
-                  <div className="flex gap-1.5 items-center">
-                    <span
-                      className="material-symbols-outlined text-red-500"
-                      style={{ fontSize: '16px' }}
-                    >
-                      arrow_downward
-                    </span>
-                    <p className="text-red-500 text-xs font-medium leading-normal">
-                      -0.1% vs last week
-                    </p>
-                </div>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <div className="flex gap-1.5 items-center">
+                      <span
+                        className="material-symbols-outlined text-red-500 flex-shrink-0"
+                        style={{ fontSize: '16px', lineHeight: '1' }}
+                      >
+                        arrow_downward
+                      </span>
+                      <span className="text-red-500 text-xs font-medium leading-normal">-0.1%</span>
+                    </div>
+                    <span className="text-red-500 text-xs font-medium leading-normal">vs last week</span>
+                  </div>
                 </div>
               </div>
             </Card>
@@ -689,17 +710,10 @@ export default function ComplianceDashboardPage() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Team Workload */}
           <Card className="p-6">
-            <div className="flex items-start justify-between mb-4">
+            <div className="mb-4">
               <h3 className="text-text-primary text-lg font-bold leading-tight">
                 Team Workload
               </h3>
-              {/* 权限说明图标 */}
-              <span 
-                className="material-symbols-outlined text-text-secondary text-base cursor-help" 
-                title="Only Head of Compliance and Admin can view all teams. Other roles see only their own team and managed groups."
-              >
-                info
-              </span>
             </div>
             
             {/* 权限说明文字 */}

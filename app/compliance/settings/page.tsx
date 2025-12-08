@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Card } from '@/components/shared/Card';
 import { clsx } from 'clsx';
+import { CustomSelect } from '@/components/compliance/CustomSelect';
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<'account' | 'security' | 'notifications' | 'preferences' | 'api'>('account');
@@ -20,14 +21,13 @@ export default function SettingsPage() {
       {/* Header */}
       <header className="sticky top-0 z-10 flex items-center justify-between whitespace-nowrap border-b border-border-dark px-8 py-4 bg-background-dark/80 backdrop-blur-sm">
         <h2 className="text-text-primary text-xl font-bold leading-tight">Settings</h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
+        <div className="flex items-center gap-3">
           <button className="relative flex cursor-pointer items-center justify-center rounded-lg h-10 w-10 min-w-[40px] min-h-[40px] bg-card-dark text-text-secondary hover:text-text-primary transition-colors duration-200 flex-shrink-0">
             <span className="material-symbols-outlined text-xl">notifications</span>
             <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-primary text-black text-[10px] font-semibold leading-none">
               3
             </span>
           </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
         </div>
       </header>
 
@@ -136,30 +136,32 @@ function AccountSettings() {
           <div className="grid grid-cols-2 gap-6 min-w-0">
             <div className="min-w-0">
               <label className="block text-text-secondary text-sm font-medium mb-2">Timezone</label>
-              <select
+              <CustomSelect
+                options={[
+                  { value: 'America/New_York', label: 'Eastern Time (ET)' },
+                  { value: 'America/Chicago', label: 'Central Time (CT)' },
+                  { value: 'America/Denver', label: 'Mountain Time (MT)' },
+                  { value: 'America/Los_Angeles', label: 'Pacific Time (PT)' },
+                  { value: 'UTC', label: 'UTC' },
+                ]}
                 value={formData.timezone}
-                onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="America/New_York">Eastern Time (ET)</option>
-                <option value="America/Chicago">Central Time (CT)</option>
-                <option value="America/Denver">Mountain Time (MT)</option>
-                <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                <option value="UTC">UTC</option>
-              </select>
+                onChange={(value) => setFormData({ ...formData, timezone: value })}
+                className="w-full"
+              />
             </div>
             <div className="min-w-0">
               <label className="block text-text-secondary text-sm font-medium mb-2">Language</label>
-              <select
+              <CustomSelect
+                options={[
+                  { value: 'en', label: 'English' },
+                  { value: 'zh', label: '中文' },
+                  { value: 'es', label: 'Español' },
+                  { value: 'fr', label: 'Français' },
+                ]}
                 value={formData.language}
-                onChange={(e) => setFormData({ ...formData, language: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="en">English</option>
-                <option value="zh">中文</option>
-                <option value="es">Español</option>
-                <option value="fr">Français</option>
-              </select>
+                onChange={(value) => setFormData({ ...formData, language: value })}
+                className="w-full"
+              />
             </div>
           </div>
 
@@ -307,18 +309,21 @@ function SecuritySettings() {
         </div>
         {isSessionTimeoutEnabled && (
           <div className="mt-4 pt-4 border-t border-border-dark">
-            <label className="block text-text-secondary text-sm font-medium mb-2">Timeout Duration (minutes)</label>
-            <select
+            <label className="block text-text-secondary text-sm font-medium mb-2">Timeout Duration</label>
+            <CustomSelect
+              options={[
+                { value: '15', label: '15 minutes' },
+                { value: '30', label: '30 minutes' },
+                { value: '60', label: '1 hour' },
+                { value: '120', label: '2 hours' },
+                { value: '240', label: '4 hours' },
+              ]}
               value={sessionTimeout}
-              onChange={(e) => setSessionTimeout(e.target.value)}
-              className="w-full max-w-xs px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-            >
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-              <option value="60">1 hour</option>
-              <option value="120">2 hours</option>
-              <option value="240">4 hours</option>
-            </select>
+              onChange={(value) => setSessionTimeout(value)}
+              className="w-full max-w-xs"
+              buttonClassName="px-[112px] py-3 gap-2"
+              textCentered={true}
+            />
           </div>
         )}
       </Card>
@@ -505,41 +510,46 @@ function PreferencesSettings() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-text-secondary text-sm font-medium mb-2">Date Format</label>
-              <select
+              <CustomSelect
+                options={[
+                  { value: 'MM/DD/YYYY', label: 'MM/DD/YYYY' },
+                  { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' },
+                  { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' },
+                ]}
                 value={preferences.dateFormat}
-                onChange={(e) => setPreferences({ ...preferences, dateFormat: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-              </select>
+                onChange={(value) => setPreferences({ ...preferences, dateFormat: value })}
+                className="w-full"
+              />
             </div>
             <div>
               <label className="block text-text-secondary text-sm font-medium mb-2">Time Format</label>
-              <select
+              <CustomSelect
+                options={[
+                  { value: '12h', label: '12-hour' },
+                  { value: '24h', label: '24-hour' },
+                ]}
                 value={preferences.timeFormat}
-                onChange={(e) => setPreferences({ ...preferences, timeFormat: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-              >
-                <option value="12h">12-hour</option>
-                <option value="24h">24-hour</option>
-              </select>
+                onChange={(value) => setPreferences({ ...preferences, timeFormat: value })}
+                className="w-full"
+              />
             </div>
           </div>
 
           <div>
             <label className="block text-text-secondary text-sm font-medium mb-2">Items Per Page</label>
-            <select
+            <CustomSelect
+              options={[
+                { value: '10', label: '10' },
+                { value: '25', label: '25' },
+                { value: '50', label: '50' },
+                { value: '100', label: '100' },
+              ]}
               value={preferences.itemsPerPage}
-              onChange={(e) => setPreferences({ ...preferences, itemsPerPage: e.target.value })}
-              className="w-full max-w-xs px-3 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
-            >
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
+              onChange={(value) => setPreferences({ ...preferences, itemsPerPage: value })}
+              className="w-full max-w-xs"
+              buttonClassName="px-14 py-3 gap-2"
+              textCentered={true}
+            />
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-border-dark">
@@ -690,7 +700,8 @@ function APISettings() {
           onClick={() => setShowCreateModal(false)}
         >
           <Card
-            className="w-[200px] max-w-full"
+            className="w-full"
+            style={{ maxWidth: '400px', minWidth: '320px' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">

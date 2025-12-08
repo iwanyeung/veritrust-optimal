@@ -10,33 +10,74 @@ import { Card } from '@/components/shared/Card';
 
 type Step = 'template' | 'recipients' | 'review';
 
-interface Recipient {
+export type FieldType = 'signature' | 'date' | 'stamp' | 'text' | 'title' | 'company' | 'email';
+
+export interface Field {
+  id: string;
+  type: FieldType;
+  page: number;
+  x: number;
+  y: number;
+  required: boolean;
+  label?: string;
+  value?: string; // Editable content for text, title, company fields
+}
+
+export interface Recipient {
   id: string;
   name: string;
   email: string;
+  role?: string; // e.g., "Party A", "Tenant", "Director"
+  deliveryMethod: ('email' | 'sms' | 'whatsapp')[];
+  fields: Field[];
+  color: string; // Color for visual identification
+  accessCode?: string;
+  privateMessage?: string;
+  smsPhone?: string;
+  whatsappPhone?: string;
 }
 
-interface DocumentData {
+export interface DocumentData {
   file?: File;
   templateId?: string;
   name: string;
   type: 'upload' | 'template';
+  roles?: string[]; // Predefined roles from template
 }
+
+// Color palette for recipients
+const RECIPIENT_COLORS = ['#00FF85', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#06b6d4'];
 
 export default function NewSignaturePage() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState<Step>('template');
   const [document, setDocument] = useState<DocumentData | null>(null);
   const [recipients, setRecipients] = useState<Recipient[]>([
-    { id: '1', name: '', email: '' },
+    { 
+      id: '1', 
+      name: '', 
+      email: '',
+      deliveryMethod: ['email'],
+      fields: [],
+      color: RECIPIENT_COLORS[0],
+      smsPhone: '',
+      whatsappPhone: '',
+    },
   ]);
   const [signingOrder, setSigningOrder] = useState(false);
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [activeRecipientId, setActiveRecipientId] = useState<string | null>(null);
+  const [placingFieldType, setPlacingFieldType] = useState<FieldType | null>(null);
 
   const handleTemplateSelect = (templateId: string, templateName: string) => {
+    // Mock predefined roles for templates
+    const templateRoles = ['Party A', 'Party B', 'Witness', 'Director'];
     setDocument({
       templateId,
       name: templateName,
       type: 'template',
+      roles: templateRoles,
     });
     setCurrentStep('recipients');
   };
@@ -51,22 +92,123 @@ export default function NewSignaturePage() {
   };
 
   const handleAddRecipient = () => {
+    const newId = Date.now().toString();
+    const colorIndex = recipients.length % RECIPIENT_COLORS.length;
     setRecipients([
       ...recipients,
-      { id: Date.now().toString(), name: '', email: '' },
+      { 
+        id: newId, 
+        name: '', 
+        email: '',
+        deliveryMethod: ['email'],
+        fields: [],
+        color: RECIPIENT_COLORS[colorIndex],
+        smsPhone: '',
+        whatsappPhone: '',
+      },
     ]);
   };
 
   const handleRemoveRecipient = (id: string) => {
     if (recipients.length > 1) {
       setRecipients(recipients.filter((r) => r.id !== id));
+      if (activeRecipientId === id) {
+        setActiveRecipientId(null);
+        setPlacingFieldType(null);
+      }
     }
   };
 
-  const handleRecipientChange = (id: string, field: 'name' | 'email', value: string) => {
+  const handleRecipientChange = (
+    id: string, 
+    updates: Partial<Recipient>
+  ) => {
     setRecipients(
-      recipients.map((r) => (r.id === id ? { ...r, [field]: value } : r))
+      recipients.map((r) => (r.id === id ? { ...r, ...updates } : r))
     );
+  };
+
+  const handleAddField = (recipientId: string, fieldType: FieldType) => {
+    setActiveRecipientId(recipientId);
+    setPlacingFieldType(fieldType);
+  };
+
+  const handlePlaceField = (page: number, x: number, y: number) => {
+    if (!activeRecipientId || !placingFieldType) return;
+
+    const newField: Field = {
+      id: Date.now().toString(),
+      type: placingFieldType,
+      page,
+      x,
+      y,
+      required: true,
+      value: placingFieldType === 'text' || placingFieldType === 'title' || placingFieldType === 'company' ? '' : undefined,
+    };
+
+    setRecipients(
+      recipients.map((r) =>
+        r.id === activeRecipientId
+          ? { ...r, fields: [...r.fields, newField] }
+          : r
+      )
+    );
+
+    // Reset placing mode
+    setActiveRecipientId(null);
+    setPlacingFieldType(null);
+  };
+
+  const handleUpdateFieldValue = (recipientId: string, fieldId: string, value: string) => {
+    console.log('Updating field value:', { recipientId, fieldId, value });
+    setRecipients((prevRecipients) => {
+      const updated = prevRecipients.map((r) =>
+        r.id === recipientId
+          ? {
+              ...r,
+              fields: r.fields.map((f) => {
+                if (f.id === fieldId) {
+                  console.log('Found field to update:', f, 'New value:', value);
+                  return { ...f, value };
+                }
+                return f;
+              }),
+            }
+          : r
+      );
+      console.log('Updated recipients:', updated);
+      return updated;
+    });
+  };
+
+  const handleUpdateFieldPosition = (recipientId: string, fieldId: string, x: number, y: number) => {
+    setRecipients((prevRecipients) =>
+      prevRecipients.map((r) =>
+        r.id === recipientId
+          ? {
+              ...r,
+              fields: r.fields.map((f) =>
+                f.id === fieldId ? { ...f, x, y } : f
+              ),
+            }
+          : r
+      )
+    );
+  };
+
+  const handleRemoveField = (recipientId: string, fieldId: string) => {
+    setRecipients(
+      recipients.map((r) =>
+        r.id === recipientId
+          ? { ...r, fields: r.fields.filter((f) => f.id !== fieldId) }
+          : r
+      )
+    );
+  };
+
+  const handleCancelPlacing = () => {
+    setActiveRecipientId(null);
+    setPlacingFieldType(null);
   };
 
   const handleNext = () => {
@@ -75,18 +217,53 @@ export default function NewSignaturePage() {
     } else if (currentStep === 'recipients') {
       // Validate recipients
       const validRecipients = recipients.filter(
-        (r) => r.name.trim() && r.email.trim()
+        (r) => r.name.trim() && (r.deliveryMethod.includes('email') ? r.email.trim() : true)
       );
       if (validRecipients.length === 0) {
         alert('Please add at least one recipient');
         return;
       }
-      // Validate email format
+      // Validate email format for email delivery
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const invalidEmails = validRecipients.filter((r) => !emailRegex.test(r.email));
+      const invalidEmails = validRecipients.filter(
+        (r) => r.deliveryMethod.includes('email') && !emailRegex.test(r.email)
+      );
       if (invalidEmails.length > 0) {
-        alert('Please enter valid email addresses');
+        alert('Please enter valid email addresses for recipients using email delivery');
         return;
+      }
+      // Validate SMS phone numbers
+      const phoneRegex = /^\+?[1-9]\d{1,14}$/; // E.164 format
+      const invalidSmsPhones = validRecipients.filter(
+        (r) => r.deliveryMethod.includes('sms') && (!r.smsPhone || !phoneRegex.test(r.smsPhone.replace(/\s/g, '')))
+      );
+      if (invalidSmsPhones.length > 0) {
+        alert('Please enter valid phone numbers for recipients using SMS delivery');
+        return;
+      }
+      // Validate WhatsApp phone numbers
+      const invalidWhatsAppPhones = validRecipients.filter(
+        (r) => r.deliveryMethod.includes('whatsapp') && (!r.whatsappPhone || !phoneRegex.test(r.whatsappPhone.replace(/\s/g, '')))
+      );
+      if (invalidWhatsAppPhones.length > 0) {
+        alert('Please enter valid phone numbers for recipients using WhatsApp delivery');
+        return;
+      }
+      // Validate delivery methods
+      const recipientsWithoutDelivery = validRecipients.filter(
+        (r) => r.deliveryMethod.length === 0
+      );
+      if (recipientsWithoutDelivery.length > 0) {
+        alert('Please select at least one delivery method for each recipient');
+        return;
+      }
+      // Warn if no fields are assigned (but allow proceeding)
+      const recipientsWithoutFields = validRecipients.filter((r) => r.fields.length === 0);
+      if (recipientsWithoutFields.length > 0) {
+        const proceed = confirm(
+          `Some recipients don't have any fields assigned. Do you want to continue?`
+        );
+        if (!proceed) return;
       }
       setCurrentStep('review');
     }
@@ -108,7 +285,13 @@ export default function NewSignaturePage() {
     }
 
     const validRecipients = recipients.filter(
-      (r) => r.name.trim() && r.email.trim()
+      (r) => {
+        const hasName = r.name.trim();
+        const hasEmail = r.deliveryMethod.includes('email') ? r.email.trim() : true;
+        const hasSms = r.deliveryMethod.includes('sms') ? r.smsPhone?.trim() : true;
+        const hasWhatsApp = r.deliveryMethod.includes('whatsapp') ? r.whatsappPhone?.trim() : true;
+        return hasName && hasEmail && hasSms && hasWhatsApp;
+      }
     );
     if (validRecipients.length === 0) {
       alert('Please add at least one recipient');
@@ -120,6 +303,8 @@ export default function NewSignaturePage() {
       document,
       recipients: validRecipients,
       signingOrder,
+      subject,
+      message,
     });
 
     // Simulate API call
@@ -137,6 +322,32 @@ export default function NewSignaturePage() {
   const isStepActive = (step: Step) => {
     const steps: Step[] = ['template', 'recipients', 'review'];
     return steps.indexOf(currentStep) >= steps.indexOf(step);
+  };
+
+  const getFieldTypeLabel = (type: FieldType): string => {
+    const labels: Record<FieldType, string> = {
+      signature: 'Signature',
+      date: 'Date',
+      stamp: 'Stamp',
+      text: 'Text',
+      title: 'Title',
+      company: 'Company',
+      email: 'Email',
+    };
+    return labels[type] || type;
+  };
+
+  const getFieldTypeIcon = (type: FieldType): string => {
+    const icons: Record<FieldType, string> = {
+      signature: 'draw',
+      date: 'calendar_today',
+      stamp: 'verified',
+      text: 'text_fields',
+      title: 'badge',
+      company: 'business',
+      email: 'email',
+    };
+    return icons[type] || 'help';
   };
 
   return (
@@ -251,8 +462,8 @@ export default function NewSignaturePage() {
         )}
 
         {currentStep === 'recipients' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-16">
-            <div className="lg:col-span-1">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-16" style={{ maxWidth: '1400px', marginLeft: 'auto', marginRight: 'auto' }}>
+            <div className="lg:col-span-1" style={{ minWidth: '0' }}>
               <RecipientForm
                 recipients={recipients}
                 onAdd={handleAddRecipient}
@@ -260,6 +471,16 @@ export default function NewSignaturePage() {
                 onChange={handleRecipientChange}
                 signingOrder={signingOrder}
                 onSigningOrderChange={setSigningOrder}
+                onAddField={handleAddField}
+                onRemoveField={handleRemoveField}
+                activeRecipientId={activeRecipientId}
+                placingFieldType={placingFieldType}
+                onCancelPlacing={handleCancelPlacing}
+                templateRoles={document?.roles}
+                subject={subject}
+                message={message}
+                onSubjectChange={setSubject}
+                onMessageChange={setMessage}
               />
               <button
                 onClick={handleNext}
@@ -269,8 +490,16 @@ export default function NewSignaturePage() {
                 <span className="material-symbols-outlined">arrow_forward</span>
               </button>
             </div>
-            <div className="lg:col-span-2">
-              <DocumentPreview document={document} />
+            <div className="lg:col-span-2" style={{ minWidth: '0' }}>
+              <DocumentPreview 
+                document={document}
+                recipients={recipients}
+                onPlaceField={handlePlaceField}
+                activeRecipientId={activeRecipientId}
+                placingFieldType={placingFieldType}
+                onUpdateFieldValue={handleUpdateFieldValue}
+                onUpdateFieldPosition={handleUpdateFieldPosition}
+              />
             </div>
           </div>
         )}
@@ -293,12 +522,50 @@ export default function NewSignaturePage() {
                     <p className="text-text-secondary text-sm font-medium mb-1">
                       Recipients ({recipients.filter((r) => r.name && r.email).length})
                     </p>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       {recipients
                         .filter((r) => r.name && r.email)
-                        .map((r) => (
-                          <div key={r.id} className="text-text-primary text-sm">
-                            {r.name} ({r.email})
+                        .map((r, idx) => (
+                          <div key={r.id} className="bg-container-dark p-3 rounded-lg border border-border-dark">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div 
+                                className="w-3 h-3 rounded-full"
+                                style={{ backgroundColor: r.color }}
+                              />
+                              <p className="text-text-primary text-sm font-medium">
+                                {r.name}
+                              </p>
+                            </div>
+                            <p className="text-text-secondary text-xs mb-2">{r.email}</p>
+                            {r.role && (
+                              <p className="text-text-secondary text-xs mb-2">
+                                Role: {r.role}
+                              </p>
+                            )}
+                            {r.fields.length > 0 && (
+                              <div className="mt-2 pt-2 border-t border-border-dark">
+                                <p className="text-text-secondary text-xs mb-1">
+                                  Fields ({r.fields.length}):
+                                </p>
+                                <div className="flex flex-wrap gap-1">
+                                  {r.fields.map((field) => (
+                                    <span
+                                      key={field.id}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs"
+                                      style={{
+                                        backgroundColor: `${r.color}20`,
+                                        color: r.color,
+                                      }}
+                                    >
+                                      <span className="material-symbols-outlined text-xs">
+                                        {getFieldTypeIcon(field.type)}
+                                      </span>
+                                      {getFieldTypeLabel(field.type)}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         ))}
                     </div>
@@ -311,11 +578,24 @@ export default function NewSignaturePage() {
                       <p className="text-text-primary text-sm">Enabled</p>
                     </div>
                   )}
+                  {subject && (
+                    <div>
+                      <p className="text-text-secondary text-sm font-medium mb-1">
+                        Subject
+                      </p>
+                      <p className="text-text-primary text-sm">{subject}</p>
+                    </div>
+                  )}
                 </div>
               </Card>
             </div>
             <div className="lg:col-span-2">
-              <DocumentPreview document={document} />
+              <DocumentPreview 
+                document={document}
+                recipients={recipients}
+                onUpdateFieldValue={handleUpdateFieldValue}
+                onUpdateFieldPosition={handleUpdateFieldPosition}
+              />
             </div>
           </div>
         )}

@@ -38,8 +38,8 @@ export default function Step1Page() {
       
       // Always default to Hong Kong (no actual detection, just simulation)
       // Removed all detection logic - just show Hong Kong as the result
-      let detected = 'Hong Kong'; // Always Hong Kong
-      let conf = 0.985;
+      const detected = 'Hong Kong'; // Always Hong Kong
+      const conf = 0.985;
       
       // No detection logic - always return Hong Kong regardless of browser language
       

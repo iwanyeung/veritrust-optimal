@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Card } from '@/components/shared/Card';
 
 interface Shareholder {
@@ -20,6 +20,7 @@ interface UBO {
   level?: number;
   requiresKYB?: boolean;
   kybCompleted?: boolean;
+  avatar?: string;
 }
 
 interface OwnershipStructure {
@@ -66,6 +67,8 @@ export default function Step4Page() {
   const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
   const [isEditMode, setIsEditMode] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
   const [editingData, setEditingData] = useState<{
     level2: Record<number, { name: string; ownership: number }>;
     level1: Record<number, { name: string; ownership: number }>;
@@ -99,7 +102,7 @@ export default function Step4Page() {
       if (confirmedDocInfo) {
         try {
           const docInfo = JSON.parse(confirmedDocInfo);
-          const companyNameField = docInfo.fields?.find((f: any) => f.label === 'Company Name');
+          const companyNameField = docInfo.fields?.find((f: { label: string; value: string }) => f.label === 'Company Name');
           if (companyNameField?.value) {
             foundCompanyName = companyNameField.value;
             console.log('Step4: Loaded company name from document info:', foundCompanyName);
@@ -128,7 +131,7 @@ export default function Step4Page() {
     // Get ownership structure from step3
     const savedOwnershipStructure = localStorage.getItem('ownershipStructure');
     let parsedStructure: OwnershipStructure | null = null;
-    let foundLevel1: Shareholder[] = [];
+    const foundLevel1: Shareholder[] = [];
     let foundLevel2: Shareholder[] = [];
     
     if (savedOwnershipStructure) {
@@ -178,7 +181,7 @@ export default function Step4Page() {
       if (savedUBOs) {
         try {
           const ubos = JSON.parse(savedUBOs);
-          foundLevel2 = ubos.map((ubo: any) => ({
+          foundLevel2 = ubos.map((ubo: UBO) => ({
             name: ubo.name || 'Unknown',
             ownership: ubo.ownership || 0,
             role: ubo.type === 'individual' ? 'Natural Person' : 'Owner',
@@ -411,6 +414,46 @@ export default function Step4Page() {
     setShowExportMenu(false);
     alert('Export as Image feature will be implemented in a future version');
   };
+
+  // Fullscreen handlers
+  const handleFullscreen = async () => {
+    if (!chartContainerRef.current) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        // 进入全屏
+        await chartContainerRef.current.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        // 退出全屏
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch (error) {
+      console.error('Error toggling fullscreen:', error);
+      // 如果浏览器不支持全屏API，可以显示一个提示
+      alert('Fullscreen mode is not supported in this browser');
+    }
+  };
+
+  // 监听全屏状态变化
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
+    };
+  }, []);
 
   // Edit mode handlers
   const handleEdit = () => {
@@ -810,7 +853,7 @@ export default function Step4Page() {
                 </div>
               </div>
             ) : (
-              <div className="relative w-full rounded-xl bg-card-dark border border-border-dark p-4 sm:p-6" style={{ overflow: 'visible' }}>
+              <div ref={chartContainerRef} className="relative w-full rounded-xl bg-card-dark border border-border-dark p-4 sm:p-6" style={{ overflow: 'visible' }}>
                 {/* Chart Header */}
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                   <div className="flex items-center gap-4">
@@ -850,8 +893,14 @@ export default function Step4Page() {
                     >
                       <span className="material-symbols-outlined transition-transform duration-200 hover:scale-110">remove</span>
                     </button>
-                    <button className="flex h-10 w-10 items-center justify-center rounded-lg bg-border-dark text-text-primary transition-all duration-200 hover:bg-primary/20 hover:text-primary hover:scale-110 hover:shadow-lg hover:shadow-primary/20">
-                      <span className="material-symbols-outlined transition-transform duration-200 hover:scale-110">fullscreen</span>
+                    <button 
+                      onClick={handleFullscreen}
+                      className="flex h-10 w-10 items-center justify-center rounded-lg bg-border-dark text-text-primary transition-all duration-200 hover:bg-primary/20 hover:text-primary hover:scale-110 hover:shadow-lg hover:shadow-primary/20"
+                      title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+                    >
+                      <span className="material-symbols-outlined transition-transform duration-200 hover:scale-110">
+                        {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
+                      </span>
                     </button>
                     <div className="relative" data-export-menu-container>
                       <button
@@ -1207,7 +1256,7 @@ export default function Step4Page() {
                     <div className="flex items-start gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20">
                       <span className="material-symbols-outlined text-primary flex-shrink-0" style={{ fontSize: '20px' }}>info</span>
                       <p className="text-sm text-text-secondary leading-relaxed flex-1">
-                        <span className="font-semibold text-text-primary">AI-Generated:</span> This ownership structure is automatically generated based on your submitted information. Please review carefully for accuracy. Clicking "Confirm & Continue" means you have manually verified its completeness and accuracy.
+                        <span className="font-semibold text-text-primary">AI-Generated:</span> This ownership structure is automatically generated based on your submitted information. Please review carefully for accuracy. Clicking &quot;Confirm &amp; Continue&quot; means you have manually verified its completeness and accuracy.
                       </p>
                     </div>
                     

@@ -3,11 +3,39 @@
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import ApplicantCard from '@/components/ApplicantCard';
+import { DataTable, Column } from '@/components/compliance/DataTable';
 import { mockApplicants } from '@/lib/mockData';
 import { CorporateApplicant, RiskLevel, Status } from '@/lib/types';
 
 type StatusFilter = Status | 'All';
 type RiskFilter = RiskLevel | 'All';
+type ViewMode = 'card' | 'table';
+
+const getStatusColor = (status: Status) => {
+  switch (status) {
+    case 'KYC Pending':
+      return 'bg-yellow-500/10 text-yellow-400';
+    case 'In Review':
+      return 'bg-blue-500/10 text-blue-400';
+    case 'Approved':
+      return 'bg-green-500/10 text-green-400';
+    case 'Rejected':
+      return 'bg-red-500/10 text-red-400';
+    case 'Data Collection':
+      return 'bg-purple-500/10 text-purple-400';
+  }
+};
+
+const getRiskColor = (riskLevel: RiskLevel) => {
+  switch (riskLevel) {
+    case 'Low':
+      return 'text-green-400';
+    case 'Medium':
+      return 'text-orange-400';
+    case 'High':
+      return 'text-red-400';
+  }
+};
 
 export default function ApplicantsManagementPage() {
   const router = useRouter();
@@ -16,6 +44,7 @@ export default function ApplicantsManagementPage() {
   const [riskFilter, setRiskFilter] = useState<RiskFilter>('All');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('card');
 
   // Filter applicants based on search, status, and risk level
   const filteredApplicants = useMemo(() => {
@@ -119,6 +148,72 @@ export default function ApplicantsManagementPage() {
 
   const allSelected = filteredApplicants.length > 0 && selectedIds.size === filteredApplicants.length;
 
+  // Table columns definition
+  const tableColumns: Column<CorporateApplicant>[] = useMemo(() => [
+    {
+      key: 'companyName',
+      label: 'Company Name',
+      sortable: true,
+      sortKey: 'companyName',
+      render: (applicant) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-text-primary">{applicant.companyName}</span>
+          <span className="text-xs text-text-secondary">ID: {applicant.companyId}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      sortable: true,
+      sortKey: 'status',
+      render: (applicant) => (
+        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(applicant.status)}`}>
+          {applicant.status}
+        </span>
+      ),
+    },
+    {
+      key: 'riskLevel',
+      label: 'Risk Level',
+      sortable: true,
+      sortFn: (a, b) => {
+        const order: Record<RiskLevel, number> = { Low: 1, Medium: 2, High: 3 };
+        return order[a.riskLevel] - order[b.riskLevel];
+      },
+      render: (applicant) => (
+        <span className={`text-sm font-medium ${getRiskColor(applicant.riskLevel)}`}>
+          {applicant.riskLevel}
+        </span>
+      ),
+    },
+    {
+      key: 'riskScore',
+      label: 'Risk Score',
+      sortable: true,
+      sortKey: 'riskScore',
+      render: (applicant) => (
+        <span className="text-sm text-text-primary">{applicant.riskScore}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      sortable: false,
+      render: (applicant) => (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            handleReview(applicant.id);
+          }}
+          className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+        >
+          View Details
+        </button>
+      ),
+    },
+  ], []);
+
   return (
     <>
       {/* Header */}
@@ -126,7 +221,7 @@ export default function ApplicantsManagementPage() {
         <h2 className="text-text-primary text-xl font-bold leading-tight">
           Applicants Management
         </h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
+        <div className="flex items-center gap-3">
           <label className="flex flex-col !h-10 max-w-[280px] flex-shrink-0">
             <div className="flex items-stretch rounded-lg h-full focus-within:ring-2 focus-within:ring-primary/50 focus-within:outline-none">
               <div className="text-text-secondary flex items-center justify-center pl-3 pr-3 bg-card-dark rounded-l-lg min-w-[44px] flex-shrink-0">
@@ -149,7 +244,6 @@ export default function ApplicantsManagementPage() {
               3
             </span>
           </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
         </div>
       </header>
 
@@ -200,7 +294,7 @@ export default function ApplicantsManagementPage() {
         </div>
       </div>
 
-      {/* Filters */}
+      {/* Filters and View Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -243,12 +337,53 @@ export default function ApplicantsManagementPage() {
           </button>
         </div>
 
-        <button
-          className="flex h-9 items-center justify-center gap-2 rounded-lg bg-white/10 px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/20"
-          onClick={clearAllFilters}
-        >
-          <span>Clear All Filters</span>
-        </button>
+        <div className="flex items-center gap-3">
+          {/* View Toggle Buttons */}
+          <div className="relative grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#10172B] p-1">
+            {/* Sliding Background */}
+            <div
+              className="absolute h-8 rounded-md bg-primary transition-all duration-300 ease-in-out"
+              style={{
+                top: '0.25rem',
+                left: viewMode === 'card' 
+                  ? '0.25rem' 
+                  : 'calc(50% + 0.125rem)',
+                right: viewMode === 'card'
+                  ? 'calc(50% + 0.125rem)'
+                  : '0.25rem',
+              }}
+            />
+            <button
+              onClick={() => setViewMode('card')}
+              className={`relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-300 ${
+                viewMode === 'card'
+                  ? 'text-[#0A0F1F]'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">grid_view</span>
+              <span>Cards</span>
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`relative z-10 flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors duration-300 ${
+                viewMode === 'table'
+                  ? 'text-[#0A0F1F]'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">table_rows</span>
+              <span>Table</span>
+            </button>
+          </div>
+
+          <button
+            className="flex h-9 items-center justify-center gap-2 rounded-lg bg-white/10 px-3 text-sm font-medium text-white/80 transition-colors hover:bg-white/20"
+            onClick={clearAllFilters}
+          >
+            <span>Clear All Filters</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Dropdown */}
@@ -304,32 +439,62 @@ export default function ApplicantsManagementPage() {
         </div>
       )}
 
-      {/* Select All */}
-      <div className="mb-6 flex items-center gap-3">
-        <input
-          className="size-5 cursor-pointer rounded border-white/20 bg-white/5 text-primary focus:ring-primary focus:ring-offset-background-dark"
-          id="select-all"
-          type="checkbox"
-          checked={allSelected}
-          onChange={(e) => handleSelectAll(e.target.checked)}
-        />
-        <label className="text-sm font-medium text-white/80" htmlFor="select-all">
-          Select All
-        </label>
-      </div>
-
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-        {filteredApplicants.map((applicant) => (
-          <ApplicantCard
-            key={applicant.id}
-            applicant={applicant}
-            isSelected={selectedIds.has(applicant.id)}
-            onSelect={handleSelect}
-            onReview={handleReview}
+      {/* Select All - Only show in card view */}
+      {viewMode === 'card' && (
+        <div className="mb-6 flex items-center gap-3">
+          <input
+            className="size-5 cursor-pointer rounded border-border-dark bg-card-dark accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark transition-all hover:border-primary/50 checked:bg-primary checked:border-primary"
+            style={{ accentColor: '#00FF85' }}
+            id="select-all"
+            type="checkbox"
+            checked={allSelected}
+            onChange={(e) => {
+              handleSelectAll(e.target.checked);
+              e.target.blur();
+            }}
           />
-        ))}
-      </div>
+          <label className="text-sm font-medium text-white/80" htmlFor="select-all">
+            Select All
+          </label>
+        </div>
+      )}
+
+      {/* Content based on view mode */}
+      {viewMode === 'card' ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+          {filteredApplicants.map((applicant) => (
+            <ApplicantCard
+              key={applicant.id}
+              applicant={applicant}
+              isSelected={selectedIds.has(applicant.id)}
+              onSelect={handleSelect}
+              onReview={handleReview}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-white/10 bg-[#10172B] overflow-hidden">
+          <DataTable
+            data={filteredApplicants}
+            columns={tableColumns}
+            onRowClick={(applicant) => handleReview(applicant.id)}
+            selectable={true}
+            selectedRows={selectedIds}
+            onSelectRow={(id, selected) => {
+              if (selected) {
+                handleSelect(id);
+              } else {
+                const newSelected = new Set(selectedIds);
+                newSelected.delete(id);
+                setSelectedIds(newSelected);
+              }
+            }}
+            onSelectAll={handleSelectAll}
+            getRowId={(applicant) => applicant.id}
+            emptyMessage="No applicants found"
+          />
+        </div>
+      )}
       </div>
 
       {/* Bottom Action Bar */}

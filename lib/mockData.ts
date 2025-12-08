@@ -1,5 +1,15 @@
 import { CorporateApplicant } from './types';
 
+// 辅助函数：生成当前日期前N天的日期字符串（格式：YYYY-MM-DD）
+const getDateDaysAgo = (daysAgo: number): string => {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const mockApplicants: CorporateApplicant[] = [
   {
     id: '1',
@@ -9,7 +19,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 75,
     status: 'KYC Pending',
     assignedTo: 'Tony Stark',
-    submissionDate: '2023-10-26',
+    submissionDate: getDateDaysAgo(1),
   },
   {
     id: '2',
@@ -19,7 +29,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 15,
     status: 'Approved',
     assignedTo: 'Bruce Wayne',
-    submissionDate: '2023-10-22',
+    submissionDate: getDateDaysAgo(2),
   },
   {
     id: '3',
@@ -29,7 +39,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 45,
     status: 'In Review',
     assignedTo: 'Sarah Connor',
-    submissionDate: '2023-10-21',
+    submissionDate: getDateDaysAgo(3),
   },
   {
     id: '4',
@@ -39,7 +49,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 90,
     status: 'Rejected',
     assignedTo: 'Gordon Gekko',
-    submissionDate: '2023-10-15',
+    submissionDate: getDateDaysAgo(4),
   },
   {
     id: '5',
@@ -49,7 +59,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 22,
     status: 'In Review',
     assignedTo: 'Albus D.',
-    submissionDate: '2023-10-12',
+    submissionDate: getDateDaysAgo(5),
   },
   {
     id: '6',
@@ -59,7 +69,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 62,
     status: 'Data Collection',
     assignedTo: 'Wile E. Coyote',
-    submissionDate: '2023-10-10',
+    submissionDate: getDateDaysAgo(6),
   },
   {
     id: '7',
@@ -69,7 +79,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 88,
     status: 'In Review',
     assignedTo: 'Albert Wesker',
-    submissionDate: '2023-10-08',
+    submissionDate: getDateDaysAgo(7),
   },
   {
     id: '8',
@@ -79,7 +89,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 55,
     status: 'KYC Pending',
     assignedTo: 'Ellen Ripley',
-    submissionDate: '2023-10-05',
+    submissionDate: getDateDaysAgo(8),
   },
   {
     id: '9',
@@ -89,7 +99,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 18,
     status: 'Approved',
     assignedTo: 'Peter Gibbons',
-    submissionDate: '2023-10-03',
+    submissionDate: getDateDaysAgo(9),
   },
   {
     id: '10',
@@ -99,7 +109,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 25,
     status: 'In Review',
     assignedTo: 'Michael Scott',
-    submissionDate: '2023-10-01',
+    submissionDate: getDateDaysAgo(10),
   },
   {
     id: '11',
@@ -109,7 +119,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 82,
     status: 'Data Collection',
     assignedTo: 'Eldon Tyrell',
-    submissionDate: '2023-09-28',
+    submissionDate: getDateDaysAgo(2),
   },
   {
     id: '12',
@@ -119,7 +129,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 58,
     status: 'KYC Pending',
     assignedTo: 'Cave Johnson',
-    submissionDate: '2023-09-25',
+    submissionDate: getDateDaysAgo(3),
   },
   {
     id: '13',
@@ -129,7 +139,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 48,
     status: 'Approved',
     assignedTo: 'Gordon Freeman',
-    submissionDate: '2023-09-22',
+    submissionDate: getDateDaysAgo(4),
   },
   {
     id: '14',
@@ -139,7 +149,7 @@ export const mockApplicants: CorporateApplicant[] = [
     riskScore: 95,
     status: 'Rejected',
     assignedTo: 'Overseer',
-    submissionDate: '2023-09-20',
+    submissionDate: getDateDaysAgo(5),
   },
 ];
 

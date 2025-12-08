@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from 'react';
 import { Card } from '@/components/shared/Card';
 import { useDropzone } from 'react-dropzone';
 
@@ -67,7 +67,7 @@ export default function Step3Page() {
     },
     analysisStage: 'holding-company-detected'
   });
-  const [hasExpiringDocument, setHasExpiringDocument] = useState<boolean>(true);
+  const [hasExpiringDocument] = useState<boolean>(true);
   
   // OCR Highlight Overlays State
   const [ocrHighlights, setOcrHighlights] = useState([
@@ -104,7 +104,7 @@ export default function Step3Page() {
 
   // Page Navigation State
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(5); // 设置为5页用于预览测试
+  const [totalPages] = useState<number>(5); // 设置为5页用于预览测试
 
   // Load uploaded documents from localStorage and build document list
   useEffect(() => {
@@ -210,6 +210,7 @@ export default function Step3Page() {
         return prev;
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
   // 同步 ref 与状态
@@ -218,7 +219,7 @@ export default function Step3Page() {
   }, [isConfirmed]);
 
   // 切换文档时重置页码为第一页
-  useEffect(() => {
+  useLayoutEffect(() => {
     setCurrentPage(1);
   }, [selectedDocument]);
 
@@ -535,7 +536,7 @@ export default function Step3Page() {
   };
 
   // 恢复控股公司KYB草稿
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (showHoldingCompanyModal) {
       // 重置成功提示状态
       setShowDraftSavedSuccess(false);
@@ -660,11 +661,23 @@ export default function Step3Page() {
 
   // AI OCR扫描函数
   const performHoldingCompanyAIScan = useCallback((files: File[]) => {
+    // Get required docs inside callback to avoid dependency issue
+    const jurisdiction = ownershipStructure.holdingCompany?.jurisdiction || 'Cayman Islands';
+    const documentRequirements: Record<string, Array<{ type: string; name: string; required: boolean }>> = {
+      'Cayman Islands': [
+        { type: 'certificate', name: 'Certificate of Incorporation', required: true },
+        { type: 'memorandum', name: 'Memorandum of Association', required: true },
+        { type: 'articles', name: 'Articles of Association', required: true },
+        { type: 'register-of-members', name: 'Register of Members', required: true },
+        { type: 'register-of-directors', name: 'Register of Directors', required: true },
+      ],
+    };
+    const requiredDocs = documentRequirements[jurisdiction] || documentRequirements['Cayman Islands'];
+    
     setHoldingCompanyUploadedFiles(currentUploadedFiles => {
       const matched: Array<{ file: File; docType: string; docName: string }> = [];
       const unmatched: Array<{ file: File; reason: string }> = [];
       const newUploadedFiles = { ...currentUploadedFiles };
-      const requiredDocs = getHoldingCompanyRequiredDocs();
       
       // 模拟AI OCR匹配逻辑
       files.forEach(file => {
@@ -756,7 +769,7 @@ export default function Step3Page() {
       
       return newUploadedFiles;
     });
-  }, []);
+  }, [ownershipStructure.holdingCompany?.jurisdiction]);
 
   // 检查是否所有必需文件都已上传
   const areAllHoldingCompanyDocsUploaded = (): boolean => {
@@ -1060,7 +1073,12 @@ export default function Step3Page() {
                         </p>
                       </div>
                       <div className="w-full h-1 bg-border-dark rounded-full overflow-hidden">
-                        <div className="h-full bg-primary rounded-full animate-pulse" style={{ width: '30%' }}></div>
+                        <div 
+                          className="h-full bg-primary rounded-full" 
+                          style={{ 
+                            animation: 'progress-slide 1.5s ease-in-out infinite'
+                          }}
+                        ></div>
                       </div>
                     </div>
                   )}
@@ -1426,8 +1444,9 @@ export default function Step3Page() {
                                 const input = document.createElement('input');
                                 input.type = 'file';
                                 input.accept = '.pdf,.jpg,.jpeg,.png';
-                                input.onchange = (e: any) => {
-                                  const file = e.target.files[0];
+                                input.onchange = (e: Event) => {
+                                  const target = e.target as HTMLInputElement;
+                                  const file = target.files?.[0];
                                   if (file) {
                                     setHoldingCompanyUploadedFiles(prev => ({ ...prev, [doc.type]: file }));
                                   }
@@ -1839,8 +1858,8 @@ export default function Step3Page() {
             <div className="flex flex-col gap-4 flex-grow">
               {/* Analysis Complete Message */}
               <div className="flex items-start gap-4 p-4 rounded-lg bg-primary/10 border border-primary/20">
-                <span className="material-symbols-outlined text-primary mt-1 flex-shrink-0">task_alt</span>
-                <p className="text-text-primary" style={{ width: '100%' }}>
+                <span className="material-symbols-outlined text-primary flex-shrink-0" style={{ fontSize: '24px', display: 'inline-block', verticalAlign: 'top', marginTop: '2px' }}>task_alt</span>
+                <p className="text-text-primary flex-1" style={{ lineHeight: '1.5' }}>
                   {ownershipStructure.analysisStage === 'final' 
                     ? `Analysis complete. Identified ${ownershipStructure.level2.filter(u => u.type === 'individual' || u.ownership >= 10).length} Ultimate Beneficial Owner(s) requiring verification.`
                     : ownershipStructure.analysisStage === 'holding-company-detected'
@@ -1890,12 +1909,12 @@ export default function Step3Page() {
               {/* 控股公司KYB提示 */}
               {ownershipStructure.analysisStage === 'holding-company-detected' && (
                 <div className="flex items-start gap-4 p-4 rounded-lg bg-primary/10 border border-primary/20">
-                  <span className="material-symbols-outlined text-primary mt-1 flex-shrink-0">info</span>
-                  <div className="flex flex-col gap-2" style={{ width: '100%' }}>
-                    <p className="text-text-primary font-semibold">
+                  <span className="material-symbols-outlined text-primary flex-shrink-0" style={{ fontSize: '24px', display: 'inline-block', verticalAlign: 'top', marginTop: '2px' }}>info</span>
+                  <div className="flex flex-col gap-2 flex-1">
+                    <p className="text-text-primary font-semibold" style={{ lineHeight: '1.5' }}>
                       Holding Company Detected
                     </p>
-                    <p className="text-text-primary text-sm">
+                    <p className="text-text-primary text-sm" style={{ lineHeight: '1.5' }}>
                       We detected a holding company ({ownershipStructure.holdingCompany?.name}) with 100% ownership. 
                       Please submit the basic company registration documents for this holding company. 
                       No license, AML Policy, or source of funds documents are required.
@@ -1956,12 +1975,12 @@ export default function Step3Page() {
               {/* 完成提示 */}
               {ownershipStructure.analysisStage === 'final' && (
                 <div className="flex items-start gap-4 p-4 rounded-lg bg-primary/10 border border-primary/20">
-                  <span className="material-symbols-outlined text-primary mt-1 flex-shrink-0">check_circle</span>
-                  <div className="flex flex-col gap-1" style={{ width: '100%' }}>
-                    <p className="text-text-primary font-semibold">
+                  <span className="material-symbols-outlined text-primary flex-shrink-0" style={{ fontSize: '24px', display: 'inline-block', verticalAlign: 'top', marginTop: '2px' }}>check_circle</span>
+                  <div className="flex flex-col gap-1 flex-1">
+                    <p className="text-text-primary font-semibold" style={{ lineHeight: '1.5' }}>
                       Ownership Structure Analysis Complete
                     </p>
-                    <p className="text-text-primary text-sm">
+                    <p className="text-text-primary text-sm" style={{ lineHeight: '1.5' }}>
                       All UBOs with ownership &gt;10% have been identified. The BVI company with 5% ownership does not require further KYB verification per compliance rules.
                     </p>
                   </div>
@@ -1971,8 +1990,8 @@ export default function Step3Page() {
               {/* Warning Alert */}
               {hasExpiringDocument && (
                 <div className="flex items-start gap-4 p-4 rounded-lg bg-warning/10 border border-warning/20">
-                  <span className="material-symbols-outlined text-warning mt-1 flex-shrink-0">warning</span>
-                  <p className="text-warning" style={{ width: '100%' }}>
+                  <span className="material-symbols-outlined text-warning flex-shrink-0" style={{ fontSize: '24px', display: 'inline-block', verticalAlign: 'top', marginTop: '2px' }}>warning</span>
+                  <p className="text-warning flex-1" style={{ lineHeight: '1.5' }}>
                     Alert: The &apos;Business Registration Certificate&apos; on file is expiring in 14 days.
                   </p>
                 </div>
@@ -1981,12 +2000,12 @@ export default function Step3Page() {
               {/* Unconfirmed Documents Alert */}
               {!areAllDocumentsConfirmed() && (
                 <div className="flex items-start gap-4 p-4 rounded-lg bg-warning/10 border border-warning/20">
-                  <span className="material-symbols-outlined text-warning mt-1 flex-shrink-0">info</span>
-                  <div className="flex flex-col gap-2" style={{ width: '100%' }}>
-                    <p className="text-warning font-semibold">
+                  <span className="material-symbols-outlined text-warning flex-shrink-0" style={{ fontSize: '24px', display: 'inline-block', verticalAlign: 'top', marginTop: '2px' }}>info</span>
+                  <div className="flex flex-col gap-2 flex-1">
+                    <p className="text-warning font-semibold" style={{ lineHeight: '1.5' }}>
                       Please confirm all document information before proceeding
                     </p>
-                    <p className="text-warning text-sm">
+                    <p className="text-warning text-sm" style={{ lineHeight: '1.5' }}>
                       Unconfirmed documents: {getAllUnconfirmedDocuments().map(doc => doc.name).join(', ')}
                     </p>
                   </div>

@@ -1,5 +1,15 @@
 import { CorporateApplicantDetails } from './types';
 
+// 辅助函数：生成当前日期前N天的日期字符串（格式：YYYY-MM-DD）
+const getDateDaysAgo = (daysAgo: number): string => {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
 export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
   '1': {
     id: '1',
@@ -9,7 +19,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 75,
     status: 'KYC Pending',
     assignedTo: 'Tony Stark',
-    submissionDate: '2023-10-26',
+    submissionDate: getDateDaysAgo(1),
     registrationNumber: 'CR-2023-984-SI',
     jurisdiction: 'Hong Kong',
     incorporationDate: '2010-05-15',
@@ -170,7 +180,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 15,
     status: 'Approved',
     assignedTo: 'Bruce Wayne',
-    submissionDate: '2023-10-22',
+    submissionDate: getDateDaysAgo(2),
     registrationNumber: 'CR-2015-112-WE',
     jurisdiction: 'Hong Kong',
     incorporationDate: '2015-03-20',
@@ -292,7 +302,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     },
     reviewComments: {
       reviewer: 'Bruce Wayne',
-      reviewDate: '2023-10-25',
+      reviewDate: getDateDaysAgo(0),
       comments: 'All documentation verified. Company has excellent compliance record. Low risk profile confirmed. Approved for onboarding.',
       decision: 'Approved',
     },
@@ -317,7 +327,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 45,
     status: 'In Review',
     assignedTo: 'Sarah Connor',
-    submissionDate: '2023-10-21',
+    submissionDate: getDateDaysAgo(3),
     registrationNumber: 'CR-2018-554-CS',
     jurisdiction: 'Singapore',
     incorporationDate: '2018-08-12',
@@ -445,7 +455,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 90,
     status: 'Rejected',
     assignedTo: 'Gordon Gekko',
-    submissionDate: '2023-10-15',
+    submissionDate: getDateDaysAgo(4),
     registrationNumber: 'CR-2005-765-GC',
     jurisdiction: 'Cayman Islands',
     incorporationDate: '2005-12-01',
@@ -556,7 +566,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     },
     reviewComments: {
       reviewer: 'Gordon Gekko',
-      reviewDate: '2023-10-18',
+      reviewDate: getDateDaysAgo(2),
       comments: 'KYC verification failed. Adverse media findings detected. Compliance concerns with corporate structure. Application rejected.',
       decision: 'Rejected',
     },
@@ -581,7 +591,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 22,
     status: 'In Review',
     assignedTo: 'Albus D.',
-    submissionDate: '2023-10-12',
+    submissionDate: getDateDaysAgo(5),
     registrationNumber: 'CR-1995-231-OV',
     jurisdiction: 'United Kingdom',
     incorporationDate: '1995-09-01',
@@ -685,7 +695,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 62,
     status: 'Data Collection',
     assignedTo: 'Wile E. Coyote',
-    submissionDate: '2023-10-10',
+    submissionDate: getDateDaysAgo(6),
     registrationNumber: 'CR-2000-432-AC',
     jurisdiction: 'United States',
     incorporationDate: '2000-01-15',
@@ -795,7 +805,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 88,
     status: 'In Review',
     assignedTo: 'Albert Wesker',
-    submissionDate: '2023-10-08',
+    submissionDate: getDateDaysAgo(7),
     registrationNumber: 'CR-1998-789-UC',
     jurisdiction: 'Switzerland',
     incorporationDate: '1998-11-30',
@@ -938,7 +948,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 55,
     status: 'KYC Pending',
     assignedTo: 'Ellen Ripley',
-    submissionDate: '2023-10-05',
+    submissionDate: getDateDaysAgo(8),
     registrationNumber: 'CR-2012-456-WY',
     jurisdiction: 'Singapore',
     incorporationDate: '2012-06-18',
@@ -1049,7 +1059,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 18,
     status: 'Approved',
     assignedTo: 'Peter Gibbons',
-    submissionDate: '2023-10-03',
+    submissionDate: getDateDaysAgo(9),
     registrationNumber: 'CR-2019-321-IS',
     jurisdiction: 'Hong Kong',
     incorporationDate: '2019-02-14',
@@ -1194,7 +1204,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     },
     reviewComments: {
       reviewer: 'Peter Gibbons',
-      reviewDate: '2023-10-04',
+      reviewDate: getDateDaysAgo(7),
       comments: 'All documentation verified. Complete KYC verification for all shareholders and directors. Low risk profile with clean compliance record. Approved for onboarding.',
       decision: 'Approved',
     },
@@ -1219,7 +1229,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 25,
     status: 'In Review',
     assignedTo: 'Michael Scott',
-    submissionDate: '2023-10-01',
+    submissionDate: getDateDaysAgo(10),
     registrationNumber: 'CR-2002-654-DM',
     jurisdiction: 'United States',
     incorporationDate: '2002-03-25',
@@ -1322,7 +1332,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 82,
     status: 'Data Collection',
     assignedTo: 'Eldon Tyrell',
-    submissionDate: '2023-09-28',
+    submissionDate: getDateDaysAgo(2),
     registrationNumber: 'CR-2015-987-TC',
     jurisdiction: 'United States',
     incorporationDate: '2015-11-20',
@@ -1408,7 +1418,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 58,
     status: 'KYC Pending',
     assignedTo: 'Cave Johnson',
-    submissionDate: '2023-09-25',
+    submissionDate: getDateDaysAgo(3),
     registrationNumber: 'CR-2007-147-AS',
     jurisdiction: 'United States',
     incorporationDate: '2007-04-19',
@@ -1493,7 +1503,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 48,
     status: 'Approved',
     assignedTo: 'Gordon Freeman',
-    submissionDate: '2023-09-22',
+    submissionDate: getDateDaysAgo(4),
     registrationNumber: 'CR-2003-258-BM',
     jurisdiction: 'United States',
     incorporationDate: '2003-05-16',
@@ -1606,7 +1616,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     },
     reviewComments: {
       reviewer: 'Gordon Freeman',
-      reviewDate: '2023-09-24',
+      reviewDate: getDateDaysAgo(2),
       comments: 'All documentation verified. Complete KYC verification for all personnel. Established research facility with consistent operations. Medium risk score acceptable for research industry. Approved for onboarding.',
       decision: 'Approved',
     },
@@ -1631,7 +1641,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     riskScore: 95,
     status: 'Rejected',
     assignedTo: 'Overseer',
-    submissionDate: '2023-09-20',
+    submissionDate: getDateDaysAgo(5),
     registrationNumber: 'CR-2050-369-VT',
     jurisdiction: 'United States',
     incorporationDate: '2050-10-23',
@@ -1736,7 +1746,7 @@ export const mockApplicantDetails: Record<string, CorporateApplicantDetails> = {
     },
     reviewComments: {
       reviewer: 'Overseer',
-      reviewDate: '2023-09-21',
+      reviewDate: getDateDaysAgo(3),
       comments: 'Application rejected due to multiple compliance failures. KYC verification failed for all personnel. Documents flagged for potential fraud. Adverse media and sanctions matches found. Opaque corporate structure. Application does not meet compliance requirements.',
       decision: 'Rejected',
     },

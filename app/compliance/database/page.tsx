@@ -734,7 +734,6 @@ export default function DatabasePage() {
               3
             </span>
           </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
         </div>
       </header>
 

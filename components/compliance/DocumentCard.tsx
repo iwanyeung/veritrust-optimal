@@ -186,7 +186,8 @@ export function DocumentCard({
             type="checkbox"
             checked={isSelected}
             onChange={() => {}}
-            className="h-4 w-4 rounded border-[#334155] bg-[#1E293B] text-primary focus:ring-primary cursor-pointer"
+            className="h-4 w-4 rounded border border-border-dark bg-card-dark accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark cursor-pointer transition-all hover:border-primary/50 checked:bg-primary checked:border-primary"
+            style={{ accentColor: '#00FF85' }}
           />
         </div>
       )}

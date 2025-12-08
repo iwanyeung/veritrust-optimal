@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Card } from '@/components/shared/Card';
 import { useDropzone } from 'react-dropzone';
 
@@ -1231,8 +1231,9 @@ export default function Step2Page() {
                               const input = document.createElement('input');
                               input.type = 'file';
                               input.accept = '.pdf,.jpg,.jpeg,.png';
-                              input.onchange = (e: any) => {
-                                const file = e.target.files[0];
+                              input.onchange = (e: Event) => {
+                                const target = e.target as HTMLInputElement;
+                                const file = target.files?.[0];
                                 if (file) {
                                   setUploadedFiles(prev => ({ ...prev, [doc.type]: file }));
                                 }
@@ -1320,8 +1321,9 @@ export default function Step2Page() {
                                 const input = document.createElement('input');
                                 input.type = 'file';
                                 input.accept = '.pdf,.jpg,.jpeg,.png';
-                                input.onchange = (e: any) => {
-                                  const file = e.target.files[0];
+                                input.onchange = (e: Event) => {
+                                  const target = e.target as HTMLInputElement;
+                                  const file = target.files?.[0];
                                   if (file) {
                                     setUploadedFiles(prev => ({ ...prev, 'license': file }));
                                   }
@@ -1403,8 +1405,9 @@ export default function Step2Page() {
                                 const input = document.createElement('input');
                                 input.type = 'file';
                                 input.accept = '.pdf,.jpg,.jpeg,.png';
-                                input.onchange = (e: any) => {
-                                  const file = e.target.files[0];
+                                input.onchange = (e: Event) => {
+                                  const target = e.target as HTMLInputElement;
+                                  const file = target.files?.[0];
                                   if (file) {
                                     setUploadedFiles(prev => ({ ...prev, 'aml-policy': file }));
                                   }

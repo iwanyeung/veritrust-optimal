@@ -26,6 +26,22 @@ interface SignatureDetail {
   };
 }
 
+// Helper function to generate ISO date string N days ago
+const getDateDaysAgo = (daysAgo: number, hours: number = 10, minutes: number = 0): string => {
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  date.setHours(hours, minutes, 0, 0);
+  return date.toISOString();
+};
+
+// Helper function to generate ISO date string N days in the future
+const getDateDaysFuture = (daysFuture: number, hours: number = 10, minutes: number = 0): string => {
+  const date = new Date();
+  date.setDate(date.getDate() + daysFuture);
+  date.setHours(hours, minutes, 0, 0);
+  return date.toISOString();
+};
+
 const mockSignatureDetail: SignatureDetail = {
   id: 'sig1',
   documentName: 'Compliance Agreement - Tech Corp Ltd',
@@ -33,16 +49,16 @@ const mockSignatureDetail: SignatureDetail = {
   signerEmail: 'john.smith@example.com',
   signerPhone: '+852 1234 5678',
   status: 'signed',
-  sentAt: '2024-11-28T10:00:00Z',
-  signedAt: '2024-11-28T14:30:00Z',
-  expiresAt: '2024-12-05T10:00:00Z',
+  sentAt: getDateDaysAgo(5, 10, 0), // 5 days ago
+  signedAt: getDateDaysAgo(5, 14, 30), // Same day, 4.5 hours later
+  expiresAt: getDateDaysFuture(2, 10, 0), // 2 days in the future
   reminderCount: 0,
   applicantId: 'APP-82345',
   documentUrl: '/documents/compliance-agreement.pdf',
   signatureData: {
     ipAddress: '192.168.1.100',
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
-    timestamp: '2024-11-28T14:30:00Z',
+    timestamp: getDateDaysAgo(5, 14, 30), // Same as signedAt
   },
 };
 

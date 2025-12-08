@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card } from '@/components/shared/Card';
 
@@ -296,6 +296,7 @@ export default function Step8Page() {
     });
     
     setSignatories(signatoriesWithDocs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 点击外部关闭下拉菜单
@@ -341,7 +342,7 @@ export default function Step8Page() {
 
   // 处理重新发送邀请
   const handleResendInvite = (signatory: Signatory) => {
-    alert(`重新发送KYC邀请给 ${signatory.name} (${signatory.email})`);
+    alert(`KYC invitation has been resent to ${signatory.name} (${signatory.email})`);
     // TODO: 实际实现中调用API重新发送邀请
   };
 
@@ -393,14 +394,14 @@ export default function Step8Page() {
   // 处理添加签署人
   const handleAddSignatory = () => {
     if (!signatoryForm.name.trim() || !signatoryForm.email.trim()) {
-      alert('请填写姓名和邮箱');
+      alert('Please enter name and email');
       return;
     }
     
     // 验证邮箱格式
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(signatoryForm.email)) {
-      alert('请输入有效的邮箱地址');
+      alert('Please enter a valid email address');
       return;
     }
     
@@ -447,14 +448,14 @@ export default function Step8Page() {
     if (!editingSignatoryInfo) return;
     
     if (!signatoryForm.name.trim() || !signatoryForm.email.trim()) {
-      alert('请填写姓名和邮箱');
+      alert('Please enter name and email');
       return;
     }
     
     // 验证邮箱格式
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(signatoryForm.email)) {
-      alert('请输入有效的邮箱地址');
+      alert('Please enter a valid email address');
       return;
     }
     
@@ -541,7 +542,7 @@ export default function Step8Page() {
           : s
       )
     );
-    alert(`签署请求已发送给 ${signatory.name} - ${document.name}`);
+    alert(`Signing request has been sent to ${signatory.name} - ${document.name}`);
     setShowDocumentModal(false);
   };
 
@@ -554,7 +555,7 @@ export default function Step8Page() {
   // 处理确认并继续
   const handleConfirmAndContinue = () => {
     if (!canContinue) {
-      const confirmed = confirm('部分签署人的KYC流程尚未完成。是否确定要继续到下一步？');
+      const confirmed = confirm('Some signatories have not completed the KYC process. Are you sure you want to continue to the next step?');
       if (!confirmed) {
         return;
       }
@@ -713,11 +714,11 @@ export default function Step8Page() {
                             <td className="px-4 py-4">
                               <button
                                 onClick={() => handleOpenRoleSelector(signatory)}
-                                className="text-sm text-text-secondary hover:text-primary hover:underline transition-colors text-left flex items-center gap-1 group"
+                                className="text-sm text-text-secondary hover:text-primary transition-colors text-left flex items-baseline gap-1 group"
                                 title="Click to change role"
                               >
-                                <span>{signatory.role}</span>
-                                <span className="material-symbols-outlined text-sm opacity-0 group-hover:opacity-50 transition-opacity">edit</span>
+                                <span className="hover:underline">{signatory.role}</span>
+                                <span className="material-symbols-outlined text-sm opacity-0 group-hover:opacity-50 transition-opacity" style={{ fontSize: '16px', lineHeight: '1', display: 'inline-flex', alignItems: 'baseline' }}>edit</span>
                               </button>
                             </td>
                             <td className="px-4 py-4">
@@ -990,7 +991,7 @@ export default function Step8Page() {
                     )
                   );
                   setShowAuthLetterModal(false);
-                  alert(`KYC邀请已发送给 ${selectedSignatory.name}`);
+                  alert(`KYC invitation has been sent to ${selectedSignatory.name}`);
                 }}
                 className="h-12 px-6 rounded-lg bg-primary text-background-dark font-bold hover:bg-primary/90 transition-colors"
               >

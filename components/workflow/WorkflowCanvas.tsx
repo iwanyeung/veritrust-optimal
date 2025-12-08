@@ -40,6 +40,7 @@ export function WorkflowCanvas({
 }: WorkflowCanvasProps) {
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const [reactFlowInstance, setReactFlowInstance] = useState<ReactFlowInstance | null>(null);
+  const [showMiniMap, setShowMiniMap] = useState(true);
 
   // 当节点加载后自动调整视图
   useEffect(() => {
@@ -118,25 +119,42 @@ export function WorkflowCanvas({
       >
         <Background color="#1f2937" gap={24} />
         <Controls 
-          className="!bg-card-dark !border !border-border-dark !rounded-xl !shadow-2xl !shadow-black/20 !p-2"
+          className="!bg-card-dark !rounded-xl !shadow-2xl !shadow-black/20 !p-2"
           style={{
             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1)',
           }}
           showInteractive={false}
         />
-        <MiniMap
-          className="!bg-card-dark !border !border-border-dark !rounded-xl !shadow-2xl !shadow-black/20 !overflow-hidden"
-          style={{
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1)',
-          }}
-          nodeColor="#10172B"
-          nodeStrokeColor="#00FF85"
-          nodeStrokeWidth={2}
-          maskColor="rgba(0, 0, 0, 0.6)"
-          pannable
-          zoomable
-        />
+        {showMiniMap && (
+          <MiniMap
+            className="!bg-card-dark !border !border-border-dark !rounded-xl !shadow-2xl !shadow-black/20 !overflow-hidden"
+            style={{
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1)',
+            }}
+            nodeColor="#10172B"
+            nodeStrokeColor="#00FF85"
+            nodeStrokeWidth={2}
+            maskColor="rgba(0, 0, 0, 0.6)"
+            pannable
+            zoomable
+          />
+        )}
       </ReactFlow>
+
+      {/* Minimap 切换按钮 */}
+      <button
+        onClick={() => setShowMiniMap(!showMiniMap)}
+        className="absolute bottom-4 right-4 z-10 w-10 h-10 rounded-lg transition-colors bg-card-dark/80 backdrop-blur-sm border border-border-dark flex items-center justify-center text-text-secondary hover:text-primary hover:border-primary/50"
+        title={showMiniMap ? "Hide MiniMap" : "Show MiniMap"}
+        aria-label={showMiniMap ? "Hide MiniMap" : "Show MiniMap"}
+      >
+        <span 
+          className="material-symbols-outlined text-lg" 
+          style={{ fontVariationSettings: showMiniMap ? "'FILL' 1" : "'FILL' 0" }}
+        >
+          map
+        </span>
+      </button>
     </div>
   );
 }

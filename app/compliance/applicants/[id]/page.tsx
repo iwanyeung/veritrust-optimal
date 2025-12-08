@@ -81,6 +81,23 @@ export default function CorporateApplicantDetailPage() {
   const [reviewComments, setReviewComments] = useState(
     applicant?.reviewComments?.comments || ''
   );
+  const [isLoading, setIsLoading] = useState<{
+    approve: boolean;
+    reject: boolean;
+    assign: boolean;
+  }>({
+    approve: false,
+    reject: false,
+    assign: false,
+  });
+  const [showConfirmDialog, setShowConfirmDialog] = useState<{
+    type: 'approve' | 'reject' | null;
+    companyName: string;
+  }>({ type: null, companyName: '' });
+  const [notification, setNotification] = useState<{
+    type: 'success' | 'error' | null;
+    message: string;
+  }>({ type: null, message: '' });
 
   if (!applicant) {
     return (
@@ -118,6 +135,41 @@ export default function CorporateApplicantDetailPage() {
     });
   };
 
+  const calculateProcessingTime = () => {
+    if (!applicant) return null;
+
+    const submissionDate = new Date(applicant.submissionDate);
+    let endDate: Date;
+
+    // 如果是已批准或已拒绝，使用审核日期
+    if ((applicant.status === 'Approved' || applicant.status === 'Rejected') && applicant.reviewComments) {
+      // reviewDate 可能是 'YYYY-MM-DD' 格式，需要转换为完整日期
+      const reviewDateStr = applicant.reviewComments.reviewDate;
+      endDate = new Date(reviewDateStr);
+      // 如果只有日期没有时间，设置为当天的结束时间（23:59:59）以获得更准确的计算
+      if (reviewDateStr.length === 10) {
+        endDate.setHours(23, 59, 59, 999);
+      }
+    } else {
+      // 如果是待处理或审核中，使用当前时间
+      endDate = new Date();
+    }
+
+    const diffMs = endDate.getTime() - submissionDate.getTime();
+    
+    // 如果时间差为负数或0，返回null（不应该发生，但作为保护）
+    if (diffMs <= 0) return null;
+
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffHours < 24) {
+      return { value: diffHours, unit: 'hour', plural: diffHours !== 1 };
+    } else {
+      return { value: diffDays, unit: 'day', plural: diffDays !== 1 };
+    }
+  };
+
   const handleSaveComments = () => {
     if (!applicant) return;
     
@@ -144,9 +196,101 @@ export default function CorporateApplicantDetailPage() {
         await exportApplicantReport(applicant);
       } catch (error) {
         console.error('Failed to export report:', error);
-        alert('导出报告失败，请稍后重试');
+        alert('Failed to export report. Please try again later.');
       }
     }
+  };
+
+  const handleApprove = () => {
+    setShowConfirmDialog({
+      type: 'approve',
+      companyName: applicant?.companyName || '',
+    });
+  };
+
+  const handleReject = () => {
+    setShowConfirmDialog({
+      type: 'reject',
+      companyName: applicant?.companyName || '',
+    });
+  };
+
+  const handleAssignReviewer = () => {
+    setIsLoading((prev) => ({ ...prev, assign: true }));
+    
+    // Simulate API call
+    setTimeout(() => {
+      if (applicant) {
+        setApplicant({
+          ...applicant,
+          assignedTo: 'Current User', // In real app, this would be from a modal/selector
+        });
+        setNotification({
+          type: 'success',
+          message: 'Reviewer assigned successfully',
+        });
+        setTimeout(() => setNotification({ type: null, message: '' }), 3000);
+      }
+      setIsLoading((prev) => ({ ...prev, assign: false }));
+    }, 1000);
+  };
+
+  const confirmAction = async () => {
+    if (!applicant || !showConfirmDialog.type) return;
+
+    const actionType = showConfirmDialog.type;
+    setIsLoading((prev) => ({ ...prev, [actionType]: true }));
+    setShowConfirmDialog({ type: null, companyName: '' });
+
+    // Simulate API call
+    setTimeout(() => {
+      const newStatus: Status = actionType === 'approve' ? 'Approved' : 'Rejected';
+      setApplicant({
+        ...applicant,
+        status: newStatus,
+        reviewComments: {
+          reviewer: applicant.assignedTo || 'Current User',
+          reviewDate: new Date().toISOString().split('T')[0],
+          comments: reviewComments || `Application ${actionType === 'approve' ? 'approved' : 'rejected'}`,
+          decision: newStatus,
+        },
+      });
+
+      setNotification({
+        type: actionType === 'approve' ? 'success' : 'error',
+        message: `Application ${actionType === 'approve' ? 'approved' : 'rejected'} successfully`,
+      });
+      setTimeout(() => setNotification({ type: null, message: '' }), 3000);
+
+      setIsLoading((prev) => ({ ...prev, [actionType]: false }));
+    }, 1500);
+  };
+
+  const cancelAction = () => {
+    setShowConfirmDialog({ type: null, companyName: '' });
+  };
+
+  // 辅助函数：判断是否为风险事件
+  const isRiskFinding = (text: string): boolean => {
+    const riskKeywords = [
+      'failed', 'failure', 'flag', 'flagged', 'concern', 'risk', 'risky',
+      'reject', 'rejected', 'adverse', 'negative', 'sanction', 'sanctions',
+      'pep', 'politically exposed', 'watchlist', 'blacklist', 'suspicious',
+      'alert', 'warning', 'issue', 'problem', 'deficiency', 'incomplete',
+      'missing', 'invalid', 'unverified', 'discrepancy', 'mismatch'
+    ];
+    const lowerText = text.toLowerCase();
+    return riskKeywords.some(keyword => lowerText.includes(keyword));
+  };
+
+  // 辅助函数：根据内容类型返回相应的图标和颜色
+  const getFindingIcon = (text: string): { icon: string; color: string } => {
+    if (isRiskFinding(text)) {
+      // 高风险事件使用警告图标和红色
+      return { icon: 'warning', color: 'text-red-500' };
+    }
+    // 正常/积极事件使用对勾图标和主题绿色
+    return { icon: 'check_circle', color: 'text-primary' };
   };
 
   const isCompleted = applicant?.status === 'Approved' || applicant?.status === 'Rejected';
@@ -154,7 +298,7 @@ export default function CorporateApplicantDetailPage() {
   return (
     <>
       {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center justify-between whitespace-nowrap border-b border-border-dark px-8 py-4 bg-background-dark/80 backdrop-blur-sm">
+      <header className="sticky top-0 z-10 flex items-center whitespace-nowrap border-b border-border-dark px-8 py-4 bg-background-dark/80 backdrop-blur-sm">
         <div className="flex items-center gap-4">
           <button
             onClick={() => router.back()}
@@ -162,31 +306,22 @@ export default function CorporateApplicantDetailPage() {
           >
             <span className="material-symbols-outlined">arrow_back</span>
           </button>
-          <div>
-            <h2 className="text-text-primary text-xl font-bold leading-tight">
-              {applicant.companyName}
-            </h2>
-            <p className="text-text-secondary text-sm">ID: {applicant.companyId}</p>
+          <div className="flex items-center gap-3">
+            <div>
+              <h2 className="text-text-primary text-xl font-bold leading-tight">
+                {applicant.companyName}
+              </h2>
+              <p className="text-text-secondary text-sm">ID: {applicant.companyId}</p>
+            </div>
+            <StatusBadge
+              status={statusMap[applicant.status].type}
+              label={statusMap[applicant.status].label}
+            />
+            <StatusBadge
+              status={riskLevelMap[applicant.riskLevel].type}
+              label={riskLevelMap[applicant.riskLevel].label}
+            />
           </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <StatusBadge
-            status={statusMap[applicant.status].type}
-            label={statusMap[applicant.status].label}
-          />
-          <StatusBadge
-            status={riskLevelMap[applicant.riskLevel].type}
-            label={riskLevelMap[applicant.riskLevel].label}
-          />
-          {isCompleted && (
-            <button
-              onClick={handleExportReport}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-background-dark hover:bg-primary/90 transition-colors text-sm font-medium"
-            >
-              <span className="material-symbols-outlined text-lg">download</span>
-              Export Report
-            </button>
-          )}
         </div>
       </header>
 
@@ -218,14 +353,17 @@ export default function CorporateApplicantDetailPage() {
                 <div className="space-y-2">
                   <p className="text-text-secondary text-sm font-medium mb-2">Reasoning:</p>
                   <ul className="space-y-2">
-                    {applicant.aiRecommendation.reasoning.map((reason, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-primary text-sm mt-0.5">
-                          check_circle
-                        </span>
-                        <span className="text-text-primary text-sm">{reason}</span>
-                      </li>
-                    ))}
+                    {applicant.aiRecommendation.reasoning.map((reason, index) => {
+                      const { icon, color } = getFindingIcon(reason);
+                      return (
+                        <li key={index} className="flex items-start gap-2">
+                          <span className={`material-symbols-outlined ${color} text-sm flex-shrink-0 leading-none`} style={{ fontVariationSettings: '"FILL" 0' }}>
+                            {icon}
+                          </span>
+                          <span className="text-text-primary text-sm leading-relaxed">{reason}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </Card>
@@ -254,24 +392,52 @@ export default function CorporateApplicantDetailPage() {
                     <div>
                       <p className="text-text-secondary text-sm font-medium mb-2">Key Findings:</p>
                       <ul className="space-y-2">
-                        {applicant.aiSummary.keyFindings.map((finding, index) => (
-                          <li key={index} className="flex items-start gap-2">
-                            <span className="material-symbols-outlined text-primary text-sm mt-0.5">
-                              check_circle
-                            </span>
-                            <span className="text-text-primary text-sm">{finding}</span>
-                          </li>
-                        ))}
+                        {applicant.aiSummary.keyFindings.map((finding, index) => {
+                          const { icon, color } = getFindingIcon(finding);
+                          return (
+                            <li key={index} className="flex items-start gap-2">
+                              <span className={`material-symbols-outlined ${color} text-sm flex-shrink-0 leading-none`} style={{ fontVariationSettings: '"FILL" 0' }}>
+                                {icon}
+                              </span>
+                              <span className="text-text-primary text-sm leading-relaxed">{finding}</span>
+                            </li>
+                          );
+                        })}
                       </ul>
                     </div>
                   )}
                   
-                  {applicant.aiSummary.recommendation && (
-                    <div className="bg-primary/10 border border-primary/30 p-4 rounded-lg">
-                      <p className="text-text-secondary text-sm font-medium mb-1">Recommendation:</p>
-                      <p className="text-primary font-bold">{applicant.aiSummary.recommendation}</p>
-                    </div>
-                  )}
+                  {applicant.aiSummary.recommendation && (() => {
+                    const recommendation = applicant.aiSummary.recommendation.toUpperCase();
+                    const isApproved = recommendation.includes('APPROVED') || recommendation.includes('APPROVE');
+                    const isRejected = recommendation.includes('REJECTED') || recommendation.includes('REJECT');
+                    const isReview = recommendation.includes('REVIEW') || recommendation.includes('PENDING');
+                    
+                    let bgColor = 'bg-primary/10';
+                    let borderColor = 'border-primary/30';
+                    let textColor = 'text-primary';
+                    
+                    if (isApproved) {
+                      bgColor = 'bg-primary/10';
+                      borderColor = 'border-primary/30';
+                      textColor = 'text-primary';
+                    } else if (isRejected) {
+                      bgColor = 'bg-red-500/10';
+                      borderColor = 'border-red-500/30';
+                      textColor = 'text-red-500';
+                    } else if (isReview) {
+                      bgColor = 'bg-amber-500/10';
+                      borderColor = 'border-amber-500/30';
+                      textColor = 'text-amber-500';
+                    }
+                    
+                    return (
+                      <div className={`${bgColor} ${borderColor} p-4 rounded-lg`}>
+                        <p className="text-text-secondary text-sm font-medium mb-1">Recommendation:</p>
+                        <p className={`${textColor} font-bold`}>{applicant.aiSummary.recommendation}</p>
+                      </div>
+                    );
+                  })()}
                 </div>
               </Card>
             )}
@@ -647,24 +813,55 @@ export default function CorporateApplicantDetailPage() {
               <h3 className="text-text-primary text-lg font-bold mb-4">Quick Actions</h3>
               <div className="space-y-3">
                 <button
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-background-dark hover:bg-primary/90 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={applicant.status === 'Approved'}
+                  onClick={handleApprove}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-background-dark hover:bg-primary/90 active:scale-[0.98] transition-all text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 shadow-lg shadow-primary/20 hover:shadow-primary/30"
+                  disabled={applicant.status === 'Approved' || isLoading.approve}
                 >
-                  <span className="material-symbols-outlined text-lg">check_circle</span>
-                  Approve Application
+                  {isLoading.approve ? (
+                    <>
+                      <span className="material-symbols-outlined text-lg animate-spin">refresh</span>
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-lg">check_circle</span>
+                      Approve Application
+                    </>
+                  )}
                 </button>
                 <button
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary hover:bg-card-dark/80 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={applicant.status === 'Rejected'}
+                  onClick={handleReject}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary hover:bg-card-dark/80 hover:border-red-500/50 active:scale-[0.98] transition-all text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 hover:text-red-400"
+                  disabled={applicant.status === 'Rejected' || isLoading.reject}
                 >
-                  <span className="material-symbols-outlined text-lg">cancel</span>
-                  Reject Application
+                  {isLoading.reject ? (
+                    <>
+                      <span className="material-symbols-outlined text-lg animate-spin">refresh</span>
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-lg">cancel</span>
+                      Reject Application
+                    </>
+                  )}
                 </button>
                 <button
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary hover:bg-card-dark/80 transition-colors text-sm font-medium"
+                  onClick={handleAssignReviewer}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-card-dark border border-border-dark text-text-primary hover:bg-card-dark/80 hover:border-primary/50 active:scale-[0.98] transition-all text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 hover:text-primary"
+                  disabled={isLoading.assign}
                 >
-                  <span className="material-symbols-outlined text-lg">person_add</span>
-                  Assign Reviewer
+                  {isLoading.assign ? (
+                    <>
+                      <span className="material-symbols-outlined text-lg animate-spin">refresh</span>
+                      Assigning...
+                    </>
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-lg">person_add</span>
+                      Assign Reviewer
+                    </>
+                  )}
                 </button>
                 
                 {/* 导出报告按钮 - 仅在已完成状态显示 */}
@@ -686,10 +883,23 @@ export default function CorporateApplicantDetailPage() {
               <div className="space-y-3">
                 <div>
                   <p className="text-text-secondary text-sm font-medium mb-1">Current Status</p>
-                  <StatusBadge
-                    status={statusMap[applicant.status].type}
-                    label={statusMap[applicant.status].label}
-                  />
+                  <div className="flex flex-col gap-2">
+                    <StatusBadge
+                      status={statusMap[applicant.status].type}
+                      label={statusMap[applicant.status].label}
+                    />
+                    {(applicant.status === 'Approved' || applicant.status === 'Rejected') && applicant.reviewComments && (
+                      <div className="flex flex-col gap-1 pl-1">
+                        <p className="text-text-secondary text-xs">
+                          {applicant.status === 'Approved' ? 'Approved' : 'Rejected'} by{' '}
+                          <span className="text-text-primary font-medium">{applicant.reviewComments.reviewer}</span>
+                        </p>
+                        <p className="text-text-secondary text-xs">
+                          on {formatDate(applicant.reviewComments.reviewDate)}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <p className="text-text-secondary text-sm font-medium mb-1">Risk Level</p>
@@ -708,13 +918,156 @@ export default function CorporateApplicantDetailPage() {
                 </div>
                 <div>
                   <p className="text-text-secondary text-sm font-medium mb-1">Submission Date</p>
-                  <p className="text-text-primary">{formatDate(applicant.submissionDate)}</p>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-text-primary">{formatDate(applicant.submissionDate)}</p>
+                    {(() => {
+                      const processingTime = calculateProcessingTime();
+                      if (!processingTime) return null;
+
+                      const isApproved = applicant.status === 'Approved';
+                      const isRejected = applicant.status === 'Rejected';
+                      const isPending = applicant.status === 'KYC Pending' || applicant.status === 'In Review' || applicant.status === 'Data Collection';
+
+                      if (isApproved) {
+                        return (
+                          <p className="text-text-secondary text-xs">
+                            Approved in{' '}
+                            <span className="text-primary font-medium">
+                              {processingTime.value} {processingTime.unit}{processingTime.plural ? 's' : ''}
+                            </span>
+                          </p>
+                        );
+                      } else if (isRejected) {
+                        return (
+                          <p className="text-text-secondary text-xs">
+                            Rejected in{' '}
+                            <span className="text-red-500 font-medium">
+                              {processingTime.value} {processingTime.unit}{processingTime.plural ? 's' : ''}
+                            </span>
+                          </p>
+                        );
+                      } else if (isPending) {
+                        return (
+                          <p className="text-text-secondary text-xs">
+                            Pending for{' '}
+                            <span className="text-amber-400 font-medium">
+                              {processingTime.value} {processingTime.unit}{processingTime.plural ? 's' : ''}
+                            </span>
+                          </p>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </div>
                 </div>
               </div>
             </Card>
           </div>
         </div>
       </div>
+
+      {/* Confirmation Dialog */}
+      {showConfirmDialog.type && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div 
+            className="bg-card-dark border border-border-dark rounded-xl shadow-2xl w-full p-6"
+            style={{
+              width: '100%',
+              maxWidth: '768px',
+              minWidth: '400px',
+              boxSizing: 'border-box'
+            }}
+          >
+            <div className="flex items-start gap-4 mb-6">
+              <div className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center ${
+                showConfirmDialog.type === 'approve' 
+                  ? 'bg-primary/20' 
+                  : 'bg-red-500/20'
+              }`}>
+                <span className={`material-symbols-outlined text-2xl ${
+                  showConfirmDialog.type === 'approve' 
+                    ? 'text-primary' 
+                    : 'text-red-500'
+                }`}>
+                  {showConfirmDialog.type === 'approve' ? 'check_circle' : 'cancel'}
+                </span>
+              </div>
+              <div 
+                className="flex-1"
+                style={{
+                  width: '100%',
+                  minWidth: '0'
+                }}
+              >
+                <h3 className="text-text-primary text-lg font-bold mb-2">
+                  Confirm {showConfirmDialog.type === 'approve' ? 'Approval' : 'Rejection'}
+                </h3>
+                <p 
+                  className="text-text-secondary text-sm break-words"
+                  style={{
+                    width: '100%',
+                    minWidth: '0'
+                  }}
+                >
+                  Are you sure you want to {showConfirmDialog.type === 'approve' ? 'approve' : 'reject'} the application for{' '}
+                  <span className={`font-bold text-base ${
+                    showConfirmDialog.type === 'approve' 
+                      ? 'text-primary' 
+                      : 'text-red-500'
+                  }`}>
+                    {showConfirmDialog.companyName}
+                  </span>
+                  ?
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={confirmAction}
+                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all active:scale-[0.98] ${
+                  showConfirmDialog.type === 'approve'
+                    ? 'bg-primary text-background-dark hover:bg-primary/90'
+                    : 'bg-red-500 text-white hover:bg-red-500/90'
+                }`}
+              >
+                <span className="material-symbols-outlined text-lg">
+                  {showConfirmDialog.type === 'approve' ? 'check' : 'cancel'}
+                </span>
+                Confirm
+              </button>
+              <button
+                onClick={cancelAction}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-card-dark border border-border-dark text-text-primary hover:bg-card-dark/80 transition-all active:scale-[0.98] text-sm font-medium"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Notification Toast */}
+      {notification.type && (
+        <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5">
+          <div className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-2xl border ${
+            notification.type === 'success'
+              ? 'bg-primary/20 border-primary/50 text-primary'
+              : 'bg-red-500/20 border-red-500/50 text-red-400'
+          }`}>
+            <span className="material-symbols-outlined text-xl">
+              {notification.type === 'success' ? 'check_circle' : 'error'}
+            </span>
+            <span className="text-sm font-medium">{notification.message}</span>
+            <button
+              onClick={() => setNotification({ type: null, message: '' })}
+              className="ml-2 text-current/60 hover:text-current transition-colors"
+            >
+              <span className="material-symbols-outlined text-lg">close</span>
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

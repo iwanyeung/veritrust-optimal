@@ -468,7 +468,7 @@ const remainingRequiredPendingItems = useMemo(
   const saveEditPendingItem = (itemId: string) => {
     const value = editingText.trim();
     if (!value) {
-      alert('编辑内容不能为空。');
+      alert('Edited content cannot be empty.');
       return;
     }
 
@@ -552,7 +552,7 @@ const remainingRequiredPendingItems = useMemo(
 
   const handleConfirmAndContinue = () => {
     if (!canContinue) {
-      alert('请先处理所有必填问题和确认所有核心字段');
+      alert('Please handle all required questions and confirm all core fields first');
       return;
     }
     // 保存数据到 localStorage（如果需要）
@@ -747,13 +747,21 @@ const remainingRequiredPendingItems = useMemo(
                               </div>
                             ) : (
                               // 未完成时：仅显示环形进度，不叠加 verified 图标
-                              <button
-                                type="button"
+                              <div
+                                role="button"
+                                tabIndex={0}
                                 onClick={e => {
                                   e.stopPropagation();
                                   confirmHighConfidenceInSection(section.id);
                                 }}
-                                className="w-6 h-6 rounded-full border border-primary/50 bg-background-dark relative overflow-hidden flex-shrink-0 hover:border-primary hover:bg-primary/5 transition-colors"
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    confirmHighConfidenceInSection(section.id);
+                                  }
+                                }}
+                                className="w-6 h-6 rounded-full border border-primary/50 bg-background-dark relative overflow-hidden flex-shrink-0 hover:border-primary hover:bg-primary/5 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/50"
                                 aria-label={`Click to confirm all High confidence fields in this section (${Math.round(
                                   completionRatio * 100,
                                 )}% confirmed)`}
@@ -770,22 +778,30 @@ const remainingRequiredPendingItems = useMemo(
                                 />
                                 {/* 内层遮罩，形成环形"空心"效果 */}
                                 <div className="absolute inset-0 m-[3px] rounded-full bg-background-dark" />
-                              </button>
+                              </div>
                             )}
                             {/* 撤销按钮：只要有一键确认的记录就显示（无论 section 是否完成） */}
                             {bulkConfirmedFields[section.id] && bulkConfirmedFields[section.id].length > 0 && (
-                              <button
-                                type="button"
+                              <div
+                                role="button"
+                                tabIndex={0}
                                 onClick={e => {
                                   e.stopPropagation();
                                   undoBulkConfirmInSection(section.id);
                                 }}
-                                className="text-xs text-text-secondary hover:text-text-primary transition-colors px-2 py-1 rounded hover:bg-white/5"
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    undoBulkConfirmInSection(section.id);
+                                  }
+                                }}
+                                className="text-xs text-text-secondary hover:text-text-primary transition-colors px-2 py-1 rounded hover:bg-white/5 cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/50"
                                 title="Undo bulk confirmation for High confidence fields"
                                 aria-label="Undo bulk confirmation"
                               >
                                 Undo
-                              </button>
+                              </div>
                             )}
                           </div>
                         </button>
@@ -1176,7 +1192,7 @@ const remainingRequiredPendingItems = useMemo(
                           setPreviewFile(files[0]);
                           setIsPreviewOpen(true);
                         } else {
-                          alert('当前表格尚未配置样例文件，请稍后在 sample-forms 目录中补充。');
+                          alert('Sample file for this form is not configured yet. Please add it to the sample-forms directory later.');
                         }
                       }}
                       className="flex-1 min-w-[140px] h-9 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-bold text-text-primary flex items-center justify-center gap-1 transition-colors"
@@ -1188,7 +1204,7 @@ const remainingRequiredPendingItems = useMemo(
                       type="button"
                       onClick={() => {
                         alert(
-                          `MVP 下载占位：后续会为「${selectedForm.name}」生成并下载已填表格（PDF / Excel），便于本地备份。`,
+                          `MVP Download Placeholder: The filled form for "${selectedForm.name}" will be generated and downloaded (PDF / Excel) in a future update for local backup.`,
                         );
                       }}
                       className="flex-1 min-w-[160px] h-9 rounded-lg bg-primary text-background-dark hover:bg-primary/90 text-xs font-bold flex items-center justify-center gap-1 transition-colors"

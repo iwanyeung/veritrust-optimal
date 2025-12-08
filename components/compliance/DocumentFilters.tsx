@@ -61,7 +61,8 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
                       type: e.target.checked ? type : undefined,
                     });
                   }}
-                  className="h-4 w-4 rounded border-border-dark bg-card-dark text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border border-border-dark bg-card-dark accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark cursor-pointer transition-all hover:border-primary/50 checked:bg-primary checked:border-primary"
+                  style={{ accentColor: '#00FF85' }}
                 />
                 <span className="text-sm text-text-primary capitalize">{type}</span>
               </label>
@@ -116,7 +117,8 @@ export function DocumentFilters({ filters, onFiltersChange, availableProjects = 
                         project: e.target.checked ? project : undefined,
                       });
                     }}
-                    className="h-4 w-4 rounded border-border-dark bg-card-dark text-primary focus:ring-primary"
+                    className="h-4 w-4 rounded border border-border-dark bg-card-dark accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-dark cursor-pointer transition-all hover:border-primary/50 checked:bg-primary checked:border-primary"
+                    style={{ accentColor: '#00FF85' }}
                   />
                   <span className="text-sm text-text-primary">{project}</span>
                 </label>

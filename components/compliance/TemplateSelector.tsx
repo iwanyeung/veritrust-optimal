@@ -137,12 +137,12 @@ export function TemplateSelector({ onSelect, onUpload }: TemplateSelectorProps) 
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex-grow min-w-40">
           <label className="flex flex-col h-12 w-full">
-            <div className="flex w-full flex-1 items-stretch rounded-lg h-full bg-container-dark">
-              <div className="text-text-secondary flex border-none items-center justify-center pl-4 rounded-l-lg">
+            <div className="flex w-full flex-1 items-stretch rounded-lg h-full border border-border-dark focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/50 transition-all">
+              <div className="text-text-secondary flex bg-container-dark items-center justify-center pl-4 rounded-l-lg border-r border-border-dark focus-within:border-r-primary">
                 <span className="material-symbols-outlined">search</span>
               </div>
               <input
-                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-text-primary focus:outline-0 focus:ring-2 focus:ring-primary border-none bg-container-dark h-full placeholder:text-text-secondary px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal"
+                className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-r-lg text-text-primary focus:outline-0 border-none bg-container-dark h-full placeholder:text-text-secondary px-4 pl-2 text-base font-normal leading-normal"
                 placeholder="Search templates by name or category..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

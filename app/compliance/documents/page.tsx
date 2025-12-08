@@ -1297,7 +1297,7 @@ export default function DocumentsPage() {
         <h2 className="text-text-primary text-xl font-bold leading-tight">
           Documents Management
         </h2>
-        <div className="flex items-center gap-3 ml-4 flex-1 justify-end">
+        <div className="flex items-center gap-3">
           <label className="flex flex-col !h-10 max-w-[280px] flex-shrink-0">
             <div className="flex items-stretch rounded-lg h-full focus-within:ring-2 focus-within:ring-primary/50 focus-within:outline-none">
               <div className="text-text-secondary flex items-center justify-center pl-3 pr-3 bg-card-dark rounded-l-lg min-w-[44px] flex-shrink-0">
@@ -1320,7 +1320,6 @@ export default function DocumentsPage() {
               3
             </span>
           </button>
-          <div className="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 flex-shrink-0" />
         </div>
       </header>
 

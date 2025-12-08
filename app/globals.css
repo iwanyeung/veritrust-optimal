@@ -84,6 +84,21 @@ body {
   }
 }
 
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+    width: 30%;
+  }
+  50% {
+    transform: translateX(0%);
+    width: 80%;
+  }
+  100% {
+    transform: translateX(100%);
+    width: 30%;
+  }
+}
+
 @keyframes radio-check {
   0% {
     transform: scale(0);
@@ -725,6 +740,123 @@ textarea::-webkit-scrollbar-thumb:hover {
 .app-trustnet-settings .trustnet-checkbox:focus {
   outline: none !important;
   box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.5), 0 0 0 4px rgba(6, 182, 212, 0.2) !important;
+}
+
+/* NodeConfigPanel - Select 下拉框主题样式 */
+aside[class*="bg-card-dark"] select,
+aside.bg-card-dark select {
+  background-color: var(--color-card-dark) !important;
+  color: var(--color-text-primary) !important;
+  border-color: var(--color-border-dark) !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+aside[class*="bg-card-dark"] select:focus,
+aside.bg-card-dark select:focus {
+  border-color: var(--color-primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 133, 0.2) !important;
+}
+
+aside[class*="bg-card-dark"] select option,
+aside.bg-card-dark select option {
+  background-color: var(--color-card-dark) !important;
+  color: var(--color-text-primary) !important;
+  padding: 0.5rem 0.75rem !important;
+}
+
+aside[class*="bg-card-dark"] select option:hover,
+aside.bg-card-dark select option:hover {
+  background-color: rgba(0, 255, 133, 0.1) !important;
+}
+
+aside[class*="bg-card-dark"] select option:checked,
+aside[class*="bg-card-dark"] select option:focus,
+aside.bg-card-dark select option:checked,
+aside.bg-card-dark select option:focus {
+  background-color: rgba(0, 255, 133, 0.2) !important;
+  color: var(--color-primary) !important;
+}
+
+/* 多选 select 的选中项样式 */
+aside[class*="bg-card-dark"] select[multiple],
+aside.bg-card-dark select[multiple] {
+  background-color: var(--color-card-dark) !important;
+}
+
+aside[class*="bg-card-dark"] select[multiple] option:checked,
+aside.bg-card-dark select[multiple] option:checked {
+  background-color: rgba(0, 255, 133, 0.2) !important;
+  color: var(--color-primary) !important;
+}
+
+/* Select 下拉箭头样式（单选时） */
+aside[class*="bg-card-dark"] select:not([multiple]),
+aside.bg-card-dark select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300FF85' d='M6 9L1 4h10z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 12px !important;
+  padding-right: 2.5rem !important;
+}
+
+/* NodeConfigPanel - Input 输入框主题样式 */
+aside[class*="bg-card-dark"] input[type="number"],
+aside[class*="bg-card-dark"] input[type="text"],
+aside[class*="bg-card-dark"] input[type="url"],
+aside.bg-card-dark input[type="number"],
+aside.bg-card-dark input[type="text"],
+aside.bg-card-dark input[type="url"] {
+  background-color: var(--color-card-dark) !important;
+  color: var(--color-text-primary) !important;
+  border-color: var(--color-border-dark) !important;
+}
+
+aside[class*="bg-card-dark"] input[type="number"]:focus,
+aside[class*="bg-card-dark"] input[type="text"]:focus,
+aside[class*="bg-card-dark"] input[type="url"]:focus,
+aside.bg-card-dark input[type="number"]:focus,
+aside.bg-card-dark input[type="text"]:focus,
+aside.bg-card-dark input[type="url"]:focus {
+  border-color: var(--color-primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(0, 255, 133, 0.2) !important;
+}
+
+aside[class*="bg-card-dark"] input[type="number"]:hover,
+aside[class*="bg-card-dark"] input[type="text"]:hover,
+aside[class*="bg-card-dark"] input[type="url"]:hover,
+aside.bg-card-dark input[type="number"]:hover,
+aside.bg-card-dark input[type="text"]:hover,
+aside.bg-card-dark input[type="url"]:hover {
+  border-color: rgba(0, 255, 133, 0.5) !important;
+}
+
+aside[class*="bg-card-dark"] input[type="number"]::placeholder,
+aside[class*="bg-card-dark"] input[type="text"]::placeholder,
+aside[class*="bg-card-dark"] input[type="url"]::placeholder,
+aside.bg-card-dark input[type="number"]::placeholder,
+aside.bg-card-dark input[type="text"]::placeholder,
+aside.bg-card-dark input[type="url"]::placeholder {
+  color: var(--color-text-secondary) !important;
+}
+
+/* Number input spinner 按钮样式 */
+aside[class*="bg-card-dark"] input[type="number"]::-webkit-inner-spin-button,
+aside[class*="bg-card-dark"] input[type="number"]::-webkit-outer-spin-button,
+aside.bg-card-dark input[type="number"]::-webkit-inner-spin-button,
+aside.bg-card-dark input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1 !important;
+  cursor: pointer !important;
+}
+
+aside[class*="bg-card-dark"] input[type="number"]::-webkit-inner-spin-button:hover,
+aside[class*="bg-card-dark"] input[type="number"]::-webkit-outer-spin-button:hover,
+aside.bg-card-dark input[type="number"]::-webkit-inner-spin-button:hover,
+aside.bg-card-dark input[type="number"]::-webkit-outer-spin-button:hover {
+  opacity: 0.8 !important;
 }
 
 /* TrustNet 主题 - 优化连接点显示，让它们更自然 */

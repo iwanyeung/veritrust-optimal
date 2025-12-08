@@ -461,8 +461,8 @@ export default function Step6Page() {
                     <th className="px-3 py-2 text-left text-base font-bold text-text-primary">Passport</th>
                     <th className="px-3 py-2 text-left text-base font-bold text-text-primary">
                       <div className="flex items-center gap-1.5">
-                        <span>Address Proof</span>
-                        <div className="relative">
+                        <span className="leading-normal">Address Proof</span>
+                        <div className="relative flex items-center">
                           <button
                             ref={tooltipRef}
                             type="button"
@@ -477,10 +477,11 @@ export default function Step6Page() {
                               setShowAddressProofTooltip(true);
                             }}
                             onMouseLeave={() => setShowAddressProofTooltip(false)}
-                            className="text-text-secondary hover:text-text-primary transition-colors"
+                            className="text-text-secondary hover:text-text-primary transition-colors flex items-center justify-center"
                             aria-label="Address proof requirements"
+                            style={{ display: 'flex', alignItems: 'center' }}
                           >
-                            <span className="material-symbols-outlined text-base">info</span>
+                            <span className="material-symbols-outlined" style={{ fontSize: '16px', lineHeight: '1', display: 'inline-flex', alignItems: 'center' }}>info</span>
                           </button>
                         </div>
                       </div>

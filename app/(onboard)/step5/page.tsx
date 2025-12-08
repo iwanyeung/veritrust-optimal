@@ -758,7 +758,7 @@ Their primary service mitigates risk and ensures regulatory compliance by automa
 
             {/* Right Column: AI Analysis */}
             <div className="lg:col-span-1 flex items-start">
-              <Card className="flex flex-col gap-6 p-6 overflow-hidden w-full" style={{ width: '100%', maxWidth: '100%', display: 'flex', flexDirection: 'column' }} id="right-card">
+              <Card className="flex flex-col gap-6 p-6 w-full" style={{ width: '100%', maxWidth: '100%', display: 'flex', flexDirection: 'column', overflow: 'visible' }} id="right-card">
                 <div className="flex-shrink-0 flex flex-col gap-4">
                   <h2 className="text-lg font-bold text-text-primary">AI-Generated Business Profile Summary</h2>
                   
@@ -882,7 +882,7 @@ Their primary service mitigates risk and ensures regulatory compliance by automa
                         </button>
                         
                         {/* Tone Style Dropdown */}
-                        <div className="relative min-w-0" ref={toneDropdownRef} style={{ width: '100%', minWidth: '0' }}>
+                        <div className="relative min-w-0" ref={toneDropdownRef} style={{ width: '100%', minWidth: '0', zIndex: 50 }}>
                           <button
                             onClick={() => setShowToneDropdown(!showToneDropdown)}
                             className="w-full flex items-center justify-center gap-1.5 rounded-lg h-9 px-3 bg-background-dark border border-border-dark text-text-primary text-xs font-medium hover:bg-white/5 transition-colors min-w-0"
@@ -897,7 +897,7 @@ Their primary service mitigates risk and ensures regulatory compliance by automa
                             <span className="material-symbols-outlined text-sm flex-shrink-0">expand_more</span>
                           </button>
                           {showToneDropdown && (
-                            <div className="absolute top-full left-0 right-0 mt-2 z-10 rounded-lg bg-card-dark border border-border-dark shadow-lg overflow-hidden">
+                            <div className="absolute top-full left-0 mt-2 z-[100] rounded-lg bg-card-dark border border-border-dark shadow-xl overflow-hidden" style={{ minWidth: '100%', width: 'max-content', whiteSpace: 'nowrap' }}>
                               <button
                                 onClick={() => handleChangeTone('professional')}
                                 className={`w-full flex items-center gap-2 px-4 py-2 text-sm hover:bg-white/5 transition-colors text-left ${

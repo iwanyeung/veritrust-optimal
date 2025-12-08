@@ -70,11 +70,12 @@ export default function ApplicantCard({
     <div className="relative flex flex-col gap-2 rounded-xl border-white/10 bg-[#10172B] p-4 transition-all hover:border-white/20 hover:shadow-2xl hover:shadow-black/20">
       {/* Checkbox */}
       <input
-        className="absolute left-3 top-3 size-4 cursor-pointer rounded border-white/20 bg-white/5 accent-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-[#10172B] z-10 transition-all hover:border-white/40 checked:bg-primary checked:border-primary"
+        className="absolute left-3 top-3 size-4 cursor-pointer rounded border-border-dark bg-card-dark accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[#10172B] z-10 transition-all hover:border-primary/50 checked:bg-primary checked:border-primary"
         style={{ accentColor: '#00FF85' }}
         type="checkbox"
         checked={isSelected}
         onChange={() => onSelect(applicant.id)}
+        onBlur={(e) => e.target.blur()}
         aria-label={`Select ${applicant.companyName}`}
       />
 

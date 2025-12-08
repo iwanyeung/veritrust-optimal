@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
@@ -172,13 +173,14 @@ export function Sidebar() {
       <UserProfileSection />
 
       {/* Help Center Modal */}
-      {showHelpModal && (
+      {showHelpModal && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
           onClick={() => setShowHelpModal(false)}
+          style={{ isolation: 'isolate' }}
         >
           <div
-            className="rounded-xl bg-card-dark border border-border-dark shadow-2xl shadow-black/20 w-[400px] max-w-full p-6"
+            className="rounded-xl bg-card-dark border border-border-dark shadow-2xl shadow-black/20 w-[400px] max-w-full p-6 relative z-[100000]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
@@ -219,7 +221,8 @@ export function Sidebar() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </aside>
   );
